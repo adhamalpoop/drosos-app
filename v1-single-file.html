@@ -1,0 +1,2320 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#203032">
+<title>مشروع الناجين من الحروق · لوحة المتابعة</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ==========================================================================
+   Drosos / Ahl Masr project app — palette taken from the official logos
+   Ahl Masr: #203032 #408D87 #8EC5D5 #EBA45C #F37668  (from ahl-masr.org logo SVG)
+   Drosos : fig #4B2C38, soil #2E2226, sun #F7AE53, terracotta #C24F48,
+            sproutling #CAD1B1, seed #FFECD9  (from drosos.org CSS tokens)
+   ========================================================================== */
+:root{
+  --ink:#203032; --teal:#408D87; --sky:#8EC5D5; --amber:#EBA45C; --coral:#F37668;
+  --fig:#4B2C38; --soil:#2E2226; --sun:#F7AE53; --terra:#C24F48; --sprout:#CAD1B1; --seed:#FFECD9;
+  --bg:#F5F4F1; --card:#FFFFFF; --line:#E8E4DD; --muted:#6C7A7C; --soft:#F0EEEA;
+  --r:18px; --shadow:0 1px 2px rgba(32,48,50,.06),0 6px 18px rgba(32,48,50,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans Arabic","Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h3{margin:0;font-size:15px;font-weight:700}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+
+.app{max-width:520px;margin:0 auto;padding:0 0 84px;min-height:100vh;background:var(--bg)}
+@media(min-width:900px){ .app{max-width:1080px;padding-bottom:24px} }
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:12px 16px;
+  border-radius:0 0 22px 22px;box-shadow:0 8px 24px rgba(32,48,50,.18)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:38px;height:38px;flex:0 0 38px}
+.brand-drosos{width:56px;height:auto;margin-inline-start:auto;opacity:.95;filter:brightness(0) invert(1)}
+.brand-text{display:flex;flex-direction:column;min-width:0}
+.brand-text strong{font-size:13.5px;font-weight:700;line-height:1.25}
+.brand-text span{font-size:11px;opacity:.72;margin-top:2px}
+
+/* ---------- period control ---------- */
+.periodbar{position:sticky;top:62px;z-index:19;background:rgba(245,244,241,.94);
+  backdrop-filter:blur(8px);padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;padding:7px 10px;border-radius:10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(32,48,50,.12)}
+.seg-sm button{padding:6px 12px}
+.periodnav{display:flex;align-items:center;gap:8px;margin-top:8px}
+.periodnav>button{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  font-size:18px;line-height:1;color:var(--ink);display:grid;place-items:center}
+.periodnav>button:disabled{opacity:.35}
+.plabel{flex:1;text-align:center;line-height:1.2}
+.plabel span{display:block;font-weight:700;font-size:15px}
+.plabel small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.custom{display:flex;gap:8px;margin-top:8px}
+.custom label{flex:1;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.custom input{border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-family:inherit;font-size:13px;background:#fff;color:var(--ink)}
+
+/* ---------- filters ---------- */
+.filterbar{display:flex;gap:8px;padding:12px 16px 4px}
+.fbtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px}
+.fbtn.ghost{background:transparent;border-color:transparent;color:var(--muted);font-weight:500}
+.badge{background:var(--coral);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+.badge.zero{background:var(--soft);color:var(--muted)}
+.activechips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}
+.activechips:empty{display:none}
+.achip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--ink)}
+.achip b{color:var(--teal)}
+
+/* ---------- cards ---------- */
+main{padding:6px 16px 0}
+.view{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);border:1px solid rgba(32,48,50,.04)}
+.cardhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hint{font-size:11px;color:var(--muted);font-weight:500}
+.foot{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+
+/* ---------- kpis ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border-radius:var(--r);padding:12px 13px;box-shadow:var(--shadow);border:1px solid rgba(32,48,50,.04);
+  position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--teal)}
+.kpi.c1::after{background:var(--coral)} .kpi.c2::after{background:var(--teal)}
+.kpi.c3::after{background:var(--sky)}  .kpi.c4::after{background:var(--amber)}
+.kpi .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .val{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.delta{font-size:11px;font-weight:700;margin-top:4px;display:inline-flex;align-items:center;gap:3px}
+.delta.up{color:#2E7D5B} .delta.down{color:var(--terra)} .delta.flat{color:var(--muted)}
+
+/* ---------- charts ---------- */
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.axis{font-size:9.5px;fill:var(--muted);font-family:inherit}
+.barval{font-size:9.5px;fill:var(--ink);font-weight:700;font-family:inherit}
+.gridline{stroke:#EDEAE4;stroke-width:1}
+.donutwrap{display:flex;align-items:center;gap:14px}
+.donut{flex:0 0 132px;width:132px}
+.donut svg{width:132px;height:132px}
+.donut .center{font-size:20px;font-weight:800;fill:var(--ink)}
+.donut .centersub{font-size:9px;fill:var(--muted)}
+.legend{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.legrow{display:flex;align-items:center;gap:7px;font-size:12px}
+.legrow .dot{width:9px;height:9px;border-radius:3px;flex:0 0 9px}
+.legrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legrow .vl{font-weight:700;font-variant-numeric:tabular-nums}
+.legrow .pc{color:var(--muted);font-size:11px;width:34px;text-align:end}
+
+/* ---------- health ---------- */
+.healthlist{display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.hrow .pill{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px}
+.pill.ok{background:#E7F2ED;color:#2E7D5B}
+.pill.warn{background:#FDEEE3;color:#B4652A}
+.pill.bad{background:#FBE7E5;color:#B4423C}
+.hrow .t{flex:1}
+.hrow .v{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- reports ---------- */
+.report{display:flex;flex-direction:column;gap:12px}
+.reportactions{display:flex;gap:8px;margin-top:12px;align-items:center}
+.reportactions .seg{flex:1}
+#reportBody[dir=ltr]{font-family:inherit}
+#reportBody[dir=ltr] .rpthead,#reportBody[dir=ltr] .rptsummary{text-align:left}
+.rptblock{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.rptblock h4{margin:0 0 8px;font-size:14px}
+.rpttable{width:100%;border-collapse:collapse;font-size:12.5px}
+.rpttable th,.rpttable td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
+.rpttable th{color:var(--muted);font-weight:600;font-size:11.5px}
+.rpttable td.n{text-align:end;font-variant-numeric:tabular-nums;font-weight:700}
+.rpthead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.rpthead img{width:30px;height:30px}
+.rpthead .t{font-size:13px;font-weight:700;line-height:1.25}
+.rpthead .s{font-size:11px;color:var(--muted)}
+.rptsummary{font-size:13px;line-height:1.75}
+.locked{padding:22px}
+.locked h3{margin-bottom:8px}
+.locked p{font-size:13px;line-height:1.7;color:var(--ink);margin:0 0 8px}
+
+/* ---------- tabbar ---------- */
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--muted);padding:4px 0}
+.tabbar button .ico{font-size:17px;line-height:1}
+.tabbar button.on{color:var(--teal);font-weight:700}
+@media(min-width:900px){ .tabbar{position:sticky;bottom:0;max-width:1080px;margin:16px auto 0;border-radius:16px;border:1px solid var(--line)} }
+
+/* ---------- filter sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(32,48,50,.42);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);
+  border-radius:22px 22px 0 0;max-height:82vh;display:flex;flex-direction:column;
+  box-shadow:0 -10px 40px rgba(32,48,50,.25)}
+.sheethead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheethead button{color:var(--teal);font-weight:700}
+.sheetbody{overflow:auto;padding:8px 16px 4px}
+.sheetfoot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.fgroup{padding:10px 0;border-bottom:1px solid var(--soft)}
+.fgroup:last-child{border-bottom:0}
+.fgroup .ft{font-size:12px;font-weight:700;margin-bottom:7px;color:var(--muted)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;background:#fff;color:var(--ink)}
+.fchip.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+@media(min-width:900px){
+  .sheet{max-width:520px;inset-inline-start:auto;inset-inline-end:24px;bottom:24px;border-radius:20px;max-height:76vh}
+}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:0}
+  .topbar,.periodbar,.filterbar,.activechips,.tabbar,.reportactions,.sheet,.scrim,.noprint,#watchdog{display:none!important}
+  body,.app{background:#fff!important}
+  body{padding:12mm 11mm!important}
+  .app{max-width:none;padding:0;min-height:0}
+  .view{gap:8px}
+  .rptblock{padding:10px 12px}
+  .card,.rptblock{box-shadow:none;border:1px solid #E8E4DD;break-inside:avoid}
+}
+.notice{border:1px solid #F3D9CF;background:#FFF7F3}
+.notice h3{margin-bottom:4px}
+.notice p{margin:0 0 10px;font-size:12.5px}
+
+/* ---------- watchdog ---------- */
+#watchdog{padding:12px 16px 0}
+.wd{border:1px solid #F3D9CF;background:#FFF7F3}
+.wdhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.wdhead h3{font-size:14px}
+.wdtext{font-size:12.5px;margin:0 0 8px;line-height:1.6}
+.wdlist{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.wdrow{font-size:11.5px;color:var(--muted)}
+
+/* ---------- indicators ---------- */
+.indstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.indstats>div{background:var(--soft);border-radius:12px;padding:8px 6px;text-align:center}
+.indstats b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.indstats span{font-size:10px;color:var(--muted);line-height:1.3;display:block}
+.indsec{margin:14px 4px 4px}
+.indsec h3{font-size:14px;color:var(--ink)}
+.indout{font-size:11.5px;color:var(--muted);margin:10px 6px 4px;font-weight:600}
+.indout b{display:block;font-size:12.5px;color:#25393B;margin-bottom:1px}
+.indout span{font-weight:400;font-size:10.5px;opacity:.8}
+.indcard{background:var(--card);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow);margin-bottom:8px;border:1px solid rgba(32,48,50,.04)}
+.indtop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.indtop .code{font-size:11px;font-weight:700;background:var(--soft);border-radius:7px;padding:2px 7px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tag{font-size:10px;font-weight:700;border-radius:999px;padding:2px 8px}
+.tag.calc{background:#E7F2ED;color:#2E7D5B}
+.tag.man{background:#FDEEE3;color:#B4652A}
+.tag.proxy{background:#EAF3F8;color:#2F6E8F}
+.indval{font-size:19px;font-weight:800;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.indunit{font-size:10px;color:var(--muted);margin-inline-start:2px}
+.indinput{width:74px;border:1px solid var(--line);border-radius:9px;padding:4px 6px;font-family:inherit;font-size:13px;text-align:center;margin-inline-start:auto}
+.indtext{font-size:11.5px;line-height:1.5;margin:6px 0 2px;color:#6B7A7C}
+.indtext.ar{font-size:12.5px;line-height:1.65;margin:0 0 8px;color:#25393B;font-weight:600}
+.indacts{font-size:11px;line-height:1.5;color:#4A5C5E;background:#F4F7F6;border-radius:9px;padding:5px 8px;margin:0 0 8px}
+.indacts em{color:#B4652A;font-style:normal;font-weight:600}
+.indbar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}
+.indbarfill{height:100%;background:var(--teal);border-radius:5px}
+.indbarmeta{display:flex;justify-content:space-between;font-size:10.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.indbarmeta.muted{gap:6px;align-items:center}
+.tgtinput{width:80px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;font-family:inherit;font-size:11px;text-align:center}
+.indtrace{font-size:11px;color:var(--teal);font-weight:600;padding:6px 0 0}
+.tracehead{font-size:15px;margin-bottom:6px}
+.tracehead b{font-size:22px;font-weight:800;color:var(--teal)}
+.outtgt{background:var(--soft);border-radius:12px;padding:10px 10px 8px;margin:8px 0 10px}
+.outtgt .ft{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.otrow{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11.5px}
+.otname{width:84px;flex:0 0 84px}
+.otbar{flex:1;height:7px;background:#fff;border-radius:4px;overflow:hidden}
+.otbar i{display:block;height:100%;border-radius:4px}
+.otval{font-variant-numeric:tabular-nums;font-weight:700;font-size:10.5px;white-space:nowrap}
+.othint{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
+.indfilters{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.exlist{margin:8px 0 10px}
+.exlist .ft{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.exchips{display:flex;flex-wrap:wrap;gap:5px}
+.exchips .fchip{font-size:10.5px;padding:3px 8px}
+
+.indcard.focus{outline:2px solid #408D87;outline-offset:2px}
+
+
+/* ---------- unlock gate ---------- */
+body.locked .app,body.locked .tabbar{display:none!important}
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(160deg,#203032 0%,#2E2226 55%,#4B2C38 100%);z-index:9999}
+.gatecard{width:100%;max-width:340px;background:#FFFDF9;border-radius:18px;padding:22px 20px 16px;
+  text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.gatelogo{width:56px;height:56px;margin:0 auto 8px;display:block}
+.gatecard h1{font-size:16px;line-height:1.4;margin:0 0 2px;color:#203032}
+.gatesub{font-size:11.5px;color:#6B7A7C;margin:0 0 16px}
+#gateKey{width:100%;box-sizing:border-box;border:1px solid #E3DED6;border-radius:11px;padding:12px 14px;
+  font-size:15px;text-align:center;letter-spacing:.5px;background:#fff;color:#203032}
+#gateKey:focus{outline:2px solid #408D87;outline-offset:1px;border-color:#408D87}
+#gateGo{width:100%;margin-top:10px;border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:700;
+  color:#fff;background:#408D87;font-family:inherit}
+#gateGo:disabled{opacity:.7}
+#gateErr{min-height:16px;margin:8px 0 0;font-size:11.5px;color:#B4423C}
+.gatefoot{font-size:10.5px;color:#8A9698;margin:6px 0 0;line-height:1.5}
+
+</style>
+</head>
+<body class="locked">
+<div id="gate">
+  <div class="gatecard">
+    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NCjxwYXRoIGQ9Ik03MC4zNTEyIDI3LjQyMUw2OC4yODIzIDExLjcxMThMNTIuNTcxNCA5LjY0NzdMMzkuOTk1NSAwTDI3LjQyNCA5LjY0NzdMMTEuNzEzMiAxMS43MTY0TDkuNjQ0MjcgMjcuNDI1NUwwIDQwLjAwOUw5LjY0ODc4IDUyLjU3NDVMMTEuNzE3NyA2OC4yODgyTDI3LjQzMzEgNzAuMzU2OEw0MCA4MEw1Mi41NzU5IDcwLjM1MjNMNjguMjg2OCA2OC4yODM2TDcwLjM1NTcgNTIuNTdMODAgNDBMNzAuMzUxMiAyNy40MjFaIiBmaWxsPSJ3aGl0ZSIvPg0KPHBhdGggZD0iTTM4LjQ3NzggOS44ODY3NUwzOS42MDI2IDExLjQwNDRDMzkuMjE1MiAxMS41MDA4IDM4Ljg3NjUgMTEuNzM1NyAzOC42NTAzIDEyLjA2NDZDMzguNDI0MiAxMi4zOTM1IDM4LjMyNjEgMTIuNzkzOCAzOC4zNzQ4IDEzLjE5QzM4LjQyMzQgMTMuNTg2MiAzOC42MTUyIDEzLjk1MDkgMzguOTE0MiAxNC4yMTU0QzM5LjIxMzIgMTQuNDggMzkuNTk4NiAxNC42MjYgMzkuOTk3OCAxNC42MjZDNDAuMzk3IDE0LjYyNiA0MC43ODI0IDE0LjQ4IDQxLjA4MTQgMTQuMjE1NEM0MS4zODA0IDEzLjk1MDkgNDEuNTcyMyAxMy41ODYyIDQxLjYyMDkgMTMuMTlDNDEuNjY5NSAxMi43OTM4IDQxLjU3MTUgMTIuMzkzNSA0MS4zNDUzIDEyLjA2NDZDNDEuMTE5MSAxMS43MzU3IDQwLjc4MDQgMTEuNTAwOCA0MC4zOTMxIDExLjQwNDRMNDEuNTM1OSA5LjkwOTMzQzQxLjYzMTcgOS43ODc0OCA0MS43NTcyIDkuNjkyMzIgNDEuOTAwNCA5LjYzMjk5QzQyLjA0MzYgOS41NzM2NiA0Mi4xOTk2IDkuNTUyMTcgNDIuMzUzNSA5LjU3MDU4TDQ4LjU4NzMgMTAuMzkyNkw0MC4wMDQ2IDMuODAyNzNMMzEuNDIxOSAxMC4zOTcxTDM3LjY1NTYgOS41NzUwOUMzNy44MDk3IDkuNTUzOTMgMzcuOTY2NyA5LjU3NDE1IDM4LjExMDQgOS42MzM2OEMzOC4yNTQgOS42OTMyMiAzOC4zNzkzIDkuNzg5OTEgMzguNDczMyA5LjkxMzg1IiBmaWxsPSIjRjM3NjY4Ii8+DQo8cGF0aCBkPSJNNDIuMzU2OCA3MC40NTIxQzQyLjIwMzQgNzAuNDczOCA0Mi4wNDY5IDcwLjQ1MzkgNDEuOTAzOCA3MC4zOTQzQzQxLjc2MDcgNzAuMzM0NiA0MS42MzY0IDcwLjIzNzYgNDEuNTQzOCA3MC4xMTMzTDQwLjM5NjQgNjguNjE4M0M0MC43ODc0IDY4LjUyMTcgNDEuMTI5NiA2OC4yODU0IDQxLjM1ODMgNjcuOTUzOEM0MS41ODcxIDY3LjYyMjMgNDEuNjg2NSA2Ny4yMTg1IDQxLjYzNzggNjYuODE4N0M0MS41ODkyIDY2LjQxODkgNDEuMzk1OSA2Ni4wNTA3IDQxLjA5NDMgNjUuNzgzNkM0MC43OTI4IDY1LjUxNjYgNDAuNDAzOSA2NS4zNjkxIDQwLjAwMTEgNjUuMzY5MUMzOS41OTgzIDY1LjM2OTEgMzkuMjA5NCA2NS41MTY2IDM4LjkwNzkgNjUuNzgzNkMzOC42MDY0IDY2LjA1MDcgMzguNDEzIDY2LjQxODkgMzguMzY0NCA2Ni44MTg3QzM4LjMxNTggNjcuMjE4NSAzOC40MTUyIDY3LjYyMjMgMzguNjQzOSA2Ny45NTM4QzM4Ljg3MjYgNjguMjg1NCAzOS4yMTQ4IDY4LjUyMTcgMzkuNjA1OSA2OC42MTgzTDM4LjQ3NjYgNzAuMTIyM0MzOC4zODAzIDcwLjI0MzQgMzguMjU0NSA3MC4zMzc3IDM4LjExMTQgNzAuMzk2MkMzNy45NjgyIDcwLjQ1NDcgMzcuODEyNCA3MC40NzU1IDM3LjY1ODkgNzAuNDU2NkwzMS40Mjk3IDY5LjYzOUw0MC4wMTI0IDc2LjIyODlMNDguNTk1MSA2OS42MzQ1TDQyLjM1NjggNzAuNDUyMVoiIGZpbGw9IiNGMzc2NjgiLz4NCjxwYXRoIGQ9Ik03Ni4yMjg0IDM5Ljk5OTdMNjkuNjMzMyAzMS40MThMNzAuNDU1NCAzNy42NTFDNzAuNDc2NyAzNy44MDQ1IDcwLjQ1NjUgMzcuOTYwOCA3MC4zOTY5IDM4LjEwMzdDNzAuMzM3MyAzOC4yNDY3IDcwLjI0MDYgMzguMzcxMSA3MC4xMTY2IDM4LjQ2NEw2OC42MjE0IDM5LjYxMTNDNjguNTIzOSAzOS4yMjA5IDY4LjI4NjkgMzguODc5NyA2Ny45NTUxIDM4LjY1MkM2Ny42MjM0IDM4LjQyNDIgNjcuMjE5OCAzOC4zMjU2IDY2LjgyMDQgMzguMzc0OEM2Ni40MjEgMzguNDIzOSA2Ni4wNTM0IDM4LjYxNzQgNjUuNzg2OCAzOC45MTg4QzY1LjUyMDIgMzkuMjIwMiA2NS4zNzMgMzkuNjA4NyA2NS4zNzMgNDAuMDExQzY1LjM3MyA0MC40MTM0IDY1LjUyMDIgNDAuODAxOCA2NS43ODY4IDQxLjEwMzJDNjYuMDUzNCA0MS40MDQ2IDY2LjQyMSA0MS41OTgxIDY2LjgyMDQgNDEuNjQ3M0M2Ny4yMTk4IDQxLjY5NjQgNjcuNjIzNCA0MS41OTc4IDY3Ljk1NTEgNDEuMzcwMUM2OC4yODY5IDQxLjE0MjMgNjguNTIzOSA0MC44MDExIDY4LjYyMTQgNDAuNDEwN0w3MC4xMTY2IDQxLjU1MzVDNzAuMjM4NSA0MS42NDkyIDcwLjMzMzcgNDEuNzc0NyA3MC4zOTMgNDEuOTE3OUM3MC40NTIzIDQyLjA2MTEgNzAuNDczOCA0Mi4yMTcxIDcwLjQ1NTQgNDIuMzcxTDY5LjY0NjggNDguNTg2TDc2LjIyODQgMzkuOTk5N1oiIGZpbGw9IiNFQkE0NUMiLz4NCjxwYXRoIGQ9Ik0xMi45Njg1IDM4LjM1NTlDMTIuNjAxNSAzOC4zNTU4IDEyLjI0NTIgMzguNDc5MSAxMS45NTY3IDM4LjcwNkMxMS42NjgzIDM4LjkzMyAxMS40NjQ3IDM5LjI1MDMgMTEuMzc4NSAzOS42MDdMOS44Nzg3NiAzOC40NTk4QzkuNzU2OSAzOC4zNjQgOS42NjE3MyAzOC4yMzg1IDkuNjAyMzkgMzguMDk1M0M5LjU0MzA2IDM3Ljk1MjIgOS41MjE1NiAzNy43OTYxIDkuNTM5OTcgMzcuNjQyMkwxMC4zNTc2IDMxLjQwOTJMMy43NzE0OCAzOS45OTA5TDEwLjM2NjYgNDguNTcyN0w5LjU2NzA3IDQyLjM2MjJDOS41NDU5MSA0Mi4yMDgxIDkuNTY2MTQgNDIuMDUxMiA5LjYyNTY4IDQxLjkwNzVDOS42ODUyMSA0MS43NjM5IDkuNzgxOTIgNDEuNjM4NiA5LjkwNTg3IDQxLjU0NDdMMTEuNDAxMSA0MC4zOTc0QzExLjQ3NjMgNDAuNjk1MSAxMS42MzM3IDQwLjk2NTYgMTEuODU1MSA0MS4xNzgyQzEyLjA3NjYgNDEuMzkwOCAxMi4zNTMzIDQxLjUzNjkgMTIuNjUzOCA0MS42QzEyLjk1NDMgNDEuNjYzMSAxMy4yNjY0IDQxLjY0MDYgMTMuNTU0NyA0MS41MzVDMTMuODQzIDQxLjQyOTQgMTQuMDk1OCA0MS4yNDUgMTQuMjg0NSA0MS4wMDI4QzE0LjQ3MzEgNDAuNzYwNiAxNC41OSA0MC40NzAzIDE0LjYyMTcgNDAuMTY1QzE0LjY1MzUgMzkuODU5NyAxNC41OTg5IDM5LjU1MTUgMTQuNDY0MSAzOS4yNzU3QzE0LjMyOTMgMzguOTk5OSAxNC4xMTk4IDM4Ljc2NzQgMTMuODU5NCAzOC42MDQ4QzEzLjU5OSAzOC40NDIyIDEzLjI5ODEgMzguMzU1OSAxMi45OTExIDM4LjM1NTkiIGZpbGw9IiNFQkE0NUMiLz4NCjxwYXRoIGQ9Ik02NS42MTI4IDE0LjM4NTRMNTQuODc5OSAxMi45NzE3TDU5Ljg0ODggMTYuNzk3M0M1OS45NyAxNi44OTI3IDYwLjA2NDcgMTcuMDE3NCA2MC4xMjQgMTcuMTU5OEM2MC4xODMzIDE3LjMwMjEgNjAuMjA1MiAxNy40NTcyIDYwLjE4NzYgMTcuNjEwM0w1OS45MzkyIDE5LjQ4MDNDNTkuNTk0MyAxOS4yNzIzIDU5LjE4NTMgMTkuMTk3NiA1OC43ODkyIDE5LjI3MDVDNTguMzkzMSAxOS4zNDM0IDU4LjAzNzQgMTkuNTU4NyA1Ny43ODkxIDE5Ljg3NThDNTcuNTQwOSAyMC4xOTI5IDU3LjQxNzMgMjAuNTg5OSA1Ny40NDE4IDIwLjk5MThDNTcuNDY2MiAyMS4zOTM4IDU3LjYzNjkgMjEuNzcyOSA1Ny45MjE2IDIyLjA1NzZDNTguMjA2NCAyMi4zNDI0IDU4LjU4NTYgMjIuNTEzMSA1OC45ODc2IDIyLjUzNzVDNTkuMzg5NiAyMi41NjE5IDU5Ljc4NjYgMjIuNDM4MyA2MC4xMDM3IDIyLjE5MDFDNjAuNDIwOSAyMS45NDE5IDYwLjYzNjIgMjEuNTg2MiA2MC43MDkxIDIxLjE5MDJDNjAuNzgyIDIwLjc5NDIgNjAuNzA3MyAyMC4zODUxIDYwLjQ5OTMgMjAuMDQwM0w2Mi4zNjk0IDE5Ljc5MTlDNjIuNTIyNiAxOS43NzQzIDYyLjY3NzggMTkuNzk2MiA2Mi44MjAxIDE5Ljg1NTVDNjIuOTYyNCAxOS45MTQ4IDYzLjA4NzIgMjAuMDA5NSA2My4xODI1IDIwLjEzMDdMNjcuMDA4NiAyNS4xMjE2TDY1LjYxMjggMTQuMzg1NFoiIGZpbGw9IiM4RUM1RDUiLz4NCjxwYXRoIGQ9Ik0xOS43OTUxIDYyLjM4NTJMMjAuMDQzNiA2MC41MTUzQzIwLjM4MjYgNjAuNzI5NyAyMC43ODg1IDYwLjgxMjQgMjEuMTg0NSA2MC43NDc3QzIxLjU4MDQgNjAuNjgzIDIxLjkzODkgNjAuNDc1NSAyMi4xOTIxIDYwLjE2NDNDMjIuNDQ1MiA1OS44NTMxIDIyLjU3NTUgNTkuNDU5OSAyMi41NTgzIDU5LjA1OTJDMjIuNTQxMSA1OC42NTg0IDIyLjM3NzUgNTguMjc3OSAyMi4wOTg1IDU3Ljk4OTZDMjEuODE5NiA1Ny43MDEzIDIxLjQ0NDYgNTcuNTI1MiAyMS4wNDQ2IDU3LjQ5NDhDMjAuNjQ0NiA1Ny40NjQzIDIwLjI0NzMgNTcuNTgxNSAxOS45Mjc5IDU3LjgyNDJDMTkuNjA4NSA1OC4wNjcgMTkuMzg5MSA1OC40MTg0IDE5LjMxMTQgNTguODExOUMxOS4yMzM3IDU5LjIwNTQgMTkuMzAyOSA1OS42MTM4IDE5LjUwNiA1OS45NTk3TDE3LjYzNTkgNjAuMjAzNkMxNy40ODI0IDYwLjIyNjQgMTcuMzI1NSA2MC4yMDY5IDE3LjE4MjMgNjAuMTQ3MkMxNy4wMzkgNjAuMDg3NSAxNi45MTQ3IDU5Ljk4OTkgMTYuODIyOCA1OS44NjQ5TDEyLjk5MjIgNTQuODk2NUwxNC4zODM1IDY1LjYwNTZMMjUuMTIwOSA2Ny4wMTQ4TDIwLjE1MiA2My4xODkyQzIwLjAzMDEgNjMuMDkzNCAxOS45MzQ5IDYyLjk2NzkgMTkuODc1NiA2Mi44MjQ3QzE5LjgxNjMgNjIuNjgxNiAxOS43OTQ4IDYyLjUyNTUgMTkuODEzMiA2Mi4zNzE2IiBmaWxsPSIjOEVDNUQ1Ii8+DQo8cGF0aCBkPSJNNjMuMjAxMSA1OS44NjQ2QzYzLjEwNzkgNTkuOTg3MSA2Mi45ODQxIDYwLjA4MjkgNjIuODQyMiA2MC4xNDI0QzYyLjcwMDMgNjAuMjAxOCA2Mi41NDUyIDYwLjIyMjkgNjIuMzkyNSA2MC4yMDM0TDYwLjUyMjQgNTkuOTU1QzYwLjczMjIgNTkuNjEgNjAuODA4NiA1OS4yMDAyIDYwLjczNyA1OC44MDI5QzYwLjY2NTQgNTguNDA1NSA2MC40NTA5IDU4LjA0ODEgNjAuMTMzOSA1Ny43OThDNTkuODE2OSA1Ny41NDc5IDU5LjQxOTMgNTcuNDIyNSA1OS4wMTYyIDU3LjQ0NTRDNTguNjEzIDU3LjQ2ODMgNTguMjMyMiA1Ny42Mzc5IDU3Ljk0NTUgNTcuOTIyMkM1Ny42NTg5IDU4LjIwNjYgNTcuNDg2MiA1OC41ODYgNTcuNDYgNTguOTg4OUM1Ny40MzM5IDU5LjM5MTggNTcuNTU2MSA1OS43OTAzIDU3LjgwMzcgNjAuMTA5M0M1OC4wNTEyIDYwLjQyODMgNTguNDA3IDYwLjY0NTYgNTguODAzOCA2MC43MjA0QzU5LjIwMDYgNjAuNzk1MSA1OS42MTExIDYwLjcyMjEgNTkuOTU3NyA2MC41MTVMNjAuMjA2MiA2Mi4zODQ5QzYwLjIyNyA2Mi41MzgzIDYwLjIwNjYgNjIuNjk0NSA2MC4xNDcgNjIuODM3NEM2MC4wODc1IDYyLjk4MDMgNTkuOTkxIDYzLjEwNDcgNTkuODY3NCA2My4xOThMNTQuODk4NCA2Ny4wMjgxTDY1LjYxNzggNjUuNjA1NEw2Ny4wMzE3IDU0Ljg2OTFMNjMuMjAxMSA1OS44NjQ2WiIgZmlsbD0iIzQwOEQ4NyIvPg0KPHBhdGggZD0iTTIwLjEyODIgMTYuODI0M0wyNS4xMTk3IDEyLjk5NDFMMTQuMzgyMyAxNC4zODUzTDEyLjk2MzkgMjUuMTIxNUwxNi43OSAyMC4xNTMxQzE2Ljg4NTcgMjAuMDMxMyAxNy4wMTEzIDE5LjkzNjEgMTcuMTU0NCAxOS44NzY4QzE3LjI5NzYgMTkuODE3NSAxNy40NTM3IDE5Ljc5NiAxNy42MDc2IDE5LjgxNDRMMTkuNDc3NyAyMC4wNjI4QzE5LjI2OTcgMjAuNDA3NiAxOS4xOTUxIDIwLjgxNjYgMTkuMjY3OSAyMS4yMTI3QzE5LjM0MDggMjEuNjA4NyAxOS41NTYxIDIxLjk2NDQgMTkuODczMyAyMi4yMTI2QzIwLjE5MDQgMjIuNDYwOCAyMC41ODc0IDIyLjU4NDMgMjAuOTg5NCAyMi41NTk5QzIxLjM5MTQgMjIuNTM1NSAyMS43NzA2IDIyLjM2NDggMjIuMDU1NCAyMi4wODAxQzIyLjM0MDEgMjEuNzk1NCAyMi41MTA4IDIxLjQxNjIgMjIuNTM1MyAyMS4wMTQzQzIyLjU1OTcgMjAuNjEyMyAyMi40MzYxIDIwLjIxNTQgMjIuMTg3OSAxOS44OTgyQzIxLjkzOTYgMTkuNTgxMSAyMS41ODM5IDE5LjM2NTggMjEuMTg3OCAxOS4yOTNDMjAuNzkxNyAxOS4yMjAxIDIwLjM4MjcgMTkuMjk0NyAyMC4wMzc4IDE5LjUwMjdMMTkuNzkzOSAxNy42MzI4QzE5Ljc3MTIgMTcuNDc5NyAxOS43OTAyIDE3LjMyMzQgMTkuODQ5IDE3LjE4MDNDMTkuOTA3OSAxNy4wMzcxIDIwLjAwNDMgMTYuOTEyNiAyMC4xMjgyIDE2LjgxOTgiIGZpbGw9IiM0MDhEODciLz4NCjxwYXRoIGQ9Ik02MS43Njg1IDMxLjk3MzVDNjEuNzY4NSAzMS45NzM1IDU5LjE0NDMgMzQuNjgzNSA1OS4wNTg1IDM2LjM5OTlDNTguOTgyOSAzNy43NzA2IDU5LjEzNTUgMzkuMTQ0MyA1OS41MTAyIDQwLjQ2NDlDNTkuODUzNCA0MS45NTA5IDYwLjQ0NTEgNDUuNTUwNyA2MC4yNTk5IDQ2Ljk4NzFDNjAuMDc0NyA0OC40MjM0IDU4LjU3NTIgNTAuODY2OSA1OC41NzUyIDUwLjg2NjlDNTguNTc1MiA1MC44NjY5IDU5LjMwMjQgNTAuNDE1MiA2MC40Njc3IDQ4LjMxMDVDNjEuNjMzIDQ2LjIwNTcgNjEuOTQ5MiA0NS4yMTIgNjIuMDYyMSA0My4yNjk4QzYyLjE3NSA0MS4zMjc2IDYxLjI4OTcgMzcuNDc5NCA2MS4xNTg4IDM2LjA4ODJDNjEuMDI3OCAzNC42OTcxIDYwLjcyOTcgMzMuNjA0IDYxLjgwMDEgMzEuOTYiIGZpbGw9IiMyMDMwMzIiLz4NCjxwYXRoIGQ9Ik01OC4xMDQzIDMyLjk5OTNDNTguNTU2IDMyLjk5OTMgNTguNDcwMSAzMy41MTQyIDU4LjEwNDMgMzQuMzAwMUM1Ny45MTI0IDM0LjcwMjMgNTcuNjk5OCAzNS4wOTQzIDU3LjQ2NzQgMzUuNDc0NUM1Ny4zODYxIDM1LjY2ODcgNTcuMTMzMiAzNi40OTk4IDU3LjcxNTggMzUuNjU1MUM1OC4yOTg1IDM0LjgxMDUgNTkuMTg4MyAzMy4zNjUyIDU5LjE4ODMgMzMuMzY1MkM1OS4xODgzIDMzLjM2NTIgNjAuMDkxNiAzMi4wNTUzIDYwLjAxOTQgMzEuNTU4NUM1OS45NDcxIDMxLjA2MTYgNTkuNzM0OCAzMC45MDgxIDU4Ljk1NzkgMzAuODA0MkM1OC4xODExIDMwLjcwMDMgNTguMTQwNCAyOS44MjQxIDU4LjYyODIgMjguODA3OEM1OS4xMTYgMjcuNzkxNSA1OS4wMjU3IDI3LjczNzMgNTguNjI4MiAyOC4yMzg3QzU4LjIzMDcgMjguNzQwMSA1Ni42OTA2IDMwLjg2MjkgNTYuNzEzMSAzMS44NTIxQzU2LjczNTcgMzIuODQxMiA1Ny42MzkxIDMyLjk3MjIgNTguMDY4MSAzMi45ODEyIiBmaWxsPSIjMjAzMDMyIi8+DQo8cGF0aCBkPSJNNTYuMjEzNCAzNy42NDI4QzU0LjY2NCAzNi44MjA3IDU1LjA1MjUgMzYuNDA5NyA1NS41MzEzIDM1LjM4NDRDNTYuMDEwMSAzNC4zNTkxIDU0Ljc5OTUgMzUuNTY5NiA1NC4wODEzIDM2LjYzMUM1My4zNjMxIDM3LjY5MjUgNTMuNDk4NiAzOC40MDYxIDUzLjQ5ODYgMzguNDA2MUM1Mi44MzkgMzguMjAyOCA1Mi4yNzg5IDM4LjUwMDkgNTEuNDYxMyAzOS41OTRDNTAuOTI5NSA0MC40MzE4IDUwLjYyNTkgNDEuMzk0IDUwLjU4MDQgNDIuMzg1M0M0OC41Mzg3IDQyLjQzNSA0OC4wNTA4IDM5LjIyMzYgNDguMjA4OSAzNy4xNDE0QzQ4LjM2NyAzNS4wNTkyIDQ5Ljc1ODMgMzMuMzU2NCA1MC4yMDU1IDMyLjc2NDdDNTAuNjUyNyAzMi4xNzMgNTAuMzYzNiAzMi4xNDU5IDUwLjAyNDggMzIuMzg1M0M0OC42MTcxIDMzLjYyMjYgNDcuNDQyMiAzNS4xMDE4IDQ2LjU1NTYgMzYuNzUzQzQ1LjQwMzcgMzkuMDExMyA0Ni4yNDg0IDQwLjgxOCA0Ni44MTc2IDQzLjI5NzdDNDcuMTYwMyA0NC42NTM2IDQ3LjMxMjMgNDYuMDUwNyA0Ny4yNjkzIDQ3LjQ0ODZDNDUuNjI5NiA0OC44ODQ5IDQyLjQ2NzUgNDkuODY5NSAzOS43NzUyIDQ5LjUzNTNDMzcuMDgzIDQ5LjIwMSAzOC4yNjIgNDQuODM3OSAzOC43OTUgNDMuNDYwM0MzOS4zMjggNDIuMDgyNyAzOC45MTI1IDQyLjMwODUgMzcuOTQxMyA0NC40OTkxQzM2Ljk3IDQ2LjY4OTcgMzYuMjQyOCA0OS41NzE0IDM4LjEyMTkgNTEuMDk4MUM0MC4wMDExIDUyLjYyNDcgNDMuNzIzMyA1Mi40MTI0IDQ2LjM1NjggNTAuMjc2QzQ4Ljk5MDQgNDguMTM5NiA0OS4xODQ2IDQ0LjY3OTggNDkuMTg0NiA0NC42Nzk4QzQ5LjY3NjYgNDQuOTg0MSA1MC4yNDM2IDQ1LjE0NTMgNTAuODIyMSA0NS4xNDUzQzUxLjQwMDYgNDUuMTQ1MyA1MS45Njc3IDQ0Ljk4NDEgNTIuNDU5NiA0NC42Nzk4QzU0Ljg3NjMgNDUuNzUwMyA1Ny4wODk4IDQ0LjIyODEgNTguMDI0OCA0MS41MTgxQzU4Ljk1OTkgMzguODA4MSA1Ny43ODU0IDM4LjQ5NjQgNTYuMjE3OSAzNy42NzQ0TTUyLjY5NDUgNDEuOTAyQzUyLjQyNzcgNDEuNzg5NiA1Mi4xOTk4IDQxLjYwMTIgNTIuMDM5MSA0MS4zNjAzQzUxLjg3ODUgNDEuMTE5NCA1MS43OTIyIDQwLjgzNjYgNTEuNzkxMSA0MC41NDdDNTIuMTY2OCA0MC40MTE3IDUyLjU3MTggNDAuMzc4NSA1Mi45NjQ2IDQwLjQ1MDdDNTMuMzU3NCA0MC41MjI5IDUzLjcyNCA0MC42OTggNTQuMDI3MSA0MC45NThDNTMuNjIwOCA0MS4zMzcxIDUzLjE2NDkgNDEuNjU5MiA1Mi42NzE5IDQxLjkxNTZNNTQuNjU5NSA0Mi4yODE0QzU0LjgxMzEgNDEuODg2MiA1NC44ODMxIDQxLjQ2MzQgNTQuODY1MiA0MS4wMzk4QzU0Ljg0NzMgNDAuNjE2MSA1NC43NDE5IDQwLjIwMDcgNTQuNTU1NiAzOS44MTk4QzU0LjU1NTYgMzkuODE5OCA1Ni4yNjc2IDQwLjU4MzEgNTYuNjg3NyA0MS43NDg1QzU2LjY4NzcgNDEuNzQ4NSA1Ni41OTc0IDQyLjA2NDYgNTQuNjU5NSA0Mi4yODE0WiIgZmlsbD0iIzIwMzAzMiIvPg0KPHBhdGggZD0iTTM5LjgzMjggNDAuOTIxNkMzOS43OTE5IDQxLjA0NDUgMzkuNzgwMyA0MS4xNzUyIDM5Ljc5ODkgNDEuMzAzNEMzOS44MTc1IDQxLjQzMTUgMzkuODY1OSA0MS41NTM2IDM5Ljk0IDQxLjY1OThDNDAuMDE0MiA0MS43NjYgNDAuMTEyMSA0MS44NTMzIDQwLjIyNjEgNDEuOTE0OUM0MC4zNCA0MS45NzY2IDQwLjQ2NjggNDIuMDEwNyA0MC41OTYyIDQyLjAxNDZDNDEuMTQ5NyA0Mi4xMDMgNDEuNzE1NSA0Mi4wNzY5IDQyLjI1ODYgNDEuOTM3OEM0Mi44MDg1IDQwLjk4NSA0My4xNzkgMzkuOTM5NCA0My4zNTE3IDM4Ljg1MjlDNDMuNTQxNCAzNy4yODU2IDQxLjc3NTIgMzYuOTMzMyA0MS4xODggMzcuMDEwMUM0MC42MDA3IDM3LjA4NjkgMzkuMTU1MiAzNy41NDMxIDM3LjczNjggMzkuMjY4NUMzNi4zMTg0IDQwLjk5MzkgMzUuOTc1MSA0Mi40NTczIDM0Ljk4MTMgNDMuNDY0NUMzNC41OTk4IDQzLjg4NDYgMzQuMTI2OCA0NC4yMTE0IDMzLjU5ODkgNDQuNDE5N0MzMy4wNzEgNDQuNjI4IDMyLjUwMjMgNDQuNzEyMyAzMS45MzY3IDQ0LjY2NTlDMzEuMDMzMyA0NC41NzExIDI5LjY0NjUgNDQuMzA0NiAyOS4zMTIyIDQyLjY4MzFDMjkuMzEyMiA0Mi42ODMxIDMxLjcxOTkgNDIuNzczNCAzMy4zMDk5IDQxLjYzMDdDMzQuOSA0MC40ODggMzYuMTY0OCAzOS40OTQzIDM2Ljk5MTUgMzYuNjYyM0MzNy44MTgxIDMzLjgzMDMgMzYuMTI0MiAzMi45OTkzIDM0LjkwNDUgMzMuMDQ5QzMzLjY4NDkgMzMuMDk4NiAzMS43NDI1IDM0LjUwNzkgMzAuOTIwMyAzNS42Nzc3QzMwLjI4MiAzNi42MTg0IDI5LjcwOTkgMzcuNjAyNCAyOS4yMDgzIDM4LjYyMjZDMjkuMjA4MyAzOC42MjI2IDI2LjIzNiAzNy42NDcgMjQuNjkxMSAzOC4wMjY0QzIzLjg4OTMgMzguMjMzNCAyMy4xNDAzIDM4LjYwNzYgMjIuNDkzMyAzOS4xMjQ1QzIxLjg0NjQgMzkuNjQxMyAyMS4zMTYxIDQwLjI4OTIgMjAuOTM3MyA0MS4wMjU1QzE5Ljk3OTYgNDIuNzA1NyAxOS40Mjg1IDQzLjkyNTIgMTkuMjkzIDQ0LjE4NzJDMTkuMjkzIDQ0LjE4NzIgMTcuMDM0NCA0OC44MjU4IDE1LjQ2MjQgNTAuMDU4OUMxMy44OTA0IDUxLjI5MiAxMy40NDc3IDUxLjY0NDMgMTUuMTIzNiA1MS4xMjk0QzE2Ljc5OTUgNTAuNjE0NCAxNy44NjU2IDQ5Ljg2OTIgMTguOTk0OSA0Ny42NDdDMjAuMTI0MiA0NS40MjQ3IDIxLjE1ODYgNDMuNjM2MSAyMi41NDA5IDQyLjU1NjZDMjMuMjc3MiA0MS45ODMgMjQuNTQ2NSA0MS41OTQ2IDI2LjE5MDggNDIuMDIzN0MyNy44MzUxIDQyLjQ1MjcgMjguNDIyMyA0Mi41ODM3IDI4LjQyMjMgNDIuNTgzN0MyOC40MjIzIDQyLjU4MzcgMjguMjIzNiA0NS41NDY3IDI5LjYxOTQgNDYuODcwMUMzMC4wMDEzIDQ3LjIzMzMgMzAuNDU4IDQ3LjUwODUgMzAuOTU3NiA0Ny42NzY1QzMxLjQ1NzEgNDcuODQ0NiAzMS45ODczIDQ3LjkwMTMgMzIuNTExMSA0Ny44NDI4QzMzLjAzNDkgNDcuNzg0MyAzMy41Mzk2IDQ3LjYxMTkgMzMuOTg5NyA0Ny4zMzc3QzM0LjQzOTggNDcuMDYzNiAzNC44MjQ1IDQ2LjY5NDMgMzUuMTE2OCA0Ni4yNTU4QzM2LjYxMiA0NC4xMjg0IDM3LjY4MjYgNDEuNzEyIDM5LjgxNDcgNDAuODY3NE0zMi44MzExIDM2LjAxNjRDMzUuMzY5OCAzNC42NjE0IDM2LjMzMiAzNi4yOTY1IDM2LjMzMiAzNi4yOTY1QzM0LjY3MzMgMzcuODY0IDMyLjQ3NTQgMzguNzM0IDMwLjE5MzEgMzguNzI2NUMzMC4xOTMxIDM4LjcyNjUgMzAuNjgwOSAzNy4xNDU2IDMyLjgzMTEgMzYuMDE2NFoiIGZpbGw9IiMyMDMwMzIiLz4NCjwvc3ZnPg0K" alt="" class="gatelogo">
+    <h1>متابعة مشروع الناجين من الحروق</h1>
+    <p class="gatesub">مؤسسة أهل مصر · بدعم Drosos</p>
+    <input id="gateKey" type="password" inputmode="text" autocomplete="current-password" placeholder="مفتاح الدخول" aria-label="مفتاح الدخول">
+    <button id="gateGo">دخول</button>
+    <p id="gateErr"></p>
+    <p class="gatefoot">البيانات مشفّرة على الجهاز ولا تُقرأ بدون المفتاح.</p>
+  </div>
+</div>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NCjxwYXRoIGQ9Ik03MC4zNTEyIDI3LjQyMUw2OC4yODIzIDExLjcxMThMNTIuNTcxNCA5LjY0NzdMMzkuOTk1NSAwTDI3LjQyNCA5LjY0NzdMMTEuNzEzMiAxMS43MTY0TDkuNjQ0MjcgMjcuNDI1NUwwIDQwLjAwOUw5LjY0ODc4IDUyLjU3NDVMMTEuNzE3NyA2OC4yODgyTDI3LjQzMzEgNzAuMzU2OEw0MCA4MEw1Mi41NzU5IDcwLjM1MjNMNjguMjg2OCA2OC4yODM2TDcwLjM1NTcgNTIuNTdMODAgNDBMNzAuMzUxMiAyNy40MjFaIiBmaWxsPSJ3aGl0ZSIvPg0KPHBhdGggZD0iTTM4LjQ3NzggOS44ODY3NUwzOS42MDI2IDExLjQwNDRDMzkuMjE1MiAxMS41MDA4IDM4Ljg3NjUgMTEuNzM1NyAzOC42NTAzIDEyLjA2NDZDMzguNDI0MiAxMi4zOTM1IDM4LjMyNjEgMTIuNzkzOCAzOC4zNzQ4IDEzLjE5QzM4LjQyMzQgMTMuNTg2MiAzOC42MTUyIDEzLjk1MDkgMzguOTE0MiAxNC4yMTU0QzM5LjIxMzIgMTQuNDggMzkuNTk4NiAxNC42MjYgMzkuOTk3OCAxNC42MjZDNDAuMzk3IDE0LjYyNiA0MC43ODI0IDE0LjQ4IDQxLjA4MTQgMTQuMjE1NEM0MS4zODA0IDEzLjk1MDkgNDEuNTcyMyAxMy41ODYyIDQxLjYyMDkgMTMuMTlDNDEuNjY5NSAxMi43OTM4IDQxLjU3MTUgMTIuMzkzNSA0MS4zNDUzIDEyLjA2NDZDNDEuMTE5MSAxMS43MzU3IDQwLjc4MDQgMTEuNTAwOCA0MC4zOTMxIDExLjQwNDRMNDEuNTM1OSA5LjkwOTMzQzQxLjYzMTcgOS43ODc0OCA0MS43NTcyIDkuNjkyMzIgNDEuOTAwNCA5LjYzMjk5QzQyLjA0MzYgOS41NzM2NiA0Mi4xOTk2IDkuNTUyMTcgNDIuMzUzNSA5LjU3MDU4TDQ4LjU4NzMgMTAuMzkyNkw0MC4wMDQ2IDMuODAyNzNMMzEuNDIxOSAxMC4zOTcxTDM3LjY1NTYgOS41NzUwOUMzNy44MDk3IDkuNTUzOTMgMzcuOTY2NyA5LjU3NDE1IDM4LjExMDQgOS42MzM2OEMzOC4yNTQgOS42OTMyMiAzOC4zNzkzIDkuNzg5OTEgMzguNDczMyA5LjkxMzg1IiBmaWxsPSIjRjM3NjY4Ii8+DQo8cGF0aCBkPSJNNDIuMzU2OCA3MC40NTIxQzQyLjIwMzQgNzAuNDczOCA0Mi4wNDY5IDcwLjQ1MzkgNDEuOTAzOCA3MC4zOTQzQzQxLjc2MDcgNzAuMzM0NiA0MS42MzY0IDcwLjIzNzYgNDEuNTQzOCA3MC4xMTMzTDQwLjM5NjQgNjguNjE4M0M0MC43ODc0IDY4LjUyMTcgNDEuMTI5NiA2OC4yODU0IDQxLjM1ODMgNjcuOTUzOEM0MS41ODcxIDY3LjYyMjMgNDEuNjg2NSA2Ny4yMTg1IDQxLjYzNzggNjYuODE4N0M0MS41ODkyIDY2LjQxODkgNDEuMzk1OSA2Ni4wNTA3IDQxLjA5NDMgNjUuNzgzNkM0MC43OTI4IDY1LjUxNjYgNDAuNDAzOSA2NS4zNjkxIDQwLjAwMTEgNjUuMzY5MUMzOS41OTgzIDY1LjM2OTEgMzkuMjA5NCA2NS41MTY2IDM4LjkwNzkgNjUuNzgzNkMzOC42MDY0IDY2LjA1MDcgMzguNDEzIDY2LjQxODkgMzguMzY0NCA2Ni44MTg3QzM4LjMxNTggNjcuMjE4NSAzOC40MTUyIDY3LjYyMjMgMzguNjQzOSA2Ny45NTM4QzM4Ljg3MjYgNjguMjg1NCAzOS4yMTQ4IDY4LjUyMTcgMzkuNjA1OSA2OC42MTgzTDM4LjQ3NjYgNzAuMTIyM0MzOC4zODAzIDcwLjI0MzQgMzguMjU0NSA3MC4zMzc3IDM4LjExMTQgNzAuMzk2MkMzNy45NjgyIDcwLjQ1NDcgMzcuODEyNCA3MC40NzU1IDM3LjY1ODkgNzAuNDU2NkwzMS40Mjk3IDY5LjYzOUw0MC4wMTI0IDc2LjIyODlMNDguNTk1MSA2OS42MzQ1TDQyLjM1NjggNzAuNDUyMVoiIGZpbGw9IiNGMzc2NjgiLz4NCjxwYXRoIGQ9Ik03Ni4yMjg0IDM5Ljk5OTdMNjkuNjMzMyAzMS40MThMNzAuNDU1NCAzNy42NTFDNzAuNDc2NyAzNy44MDQ1IDcwLjQ1NjUgMzcuOTYwOCA3MC4zOTY5IDM4LjEwMzdDNzAuMzM3MyAzOC4yNDY3IDcwLjI0MDYgMzguMzcxMSA3MC4xMTY2IDM4LjQ2NEw2OC42MjE0IDM5LjYxMTNDNjguNTIzOSAzOS4yMjA5IDY4LjI4NjkgMzguODc5NyA2Ny45NTUxIDM4LjY1MkM2Ny42MjM0IDM4LjQyNDIgNjcuMjE5OCAzOC4zMjU2IDY2LjgyMDQgMzguMzc0OEM2Ni40MjEgMzguNDIzOSA2Ni4wNTM0IDM4LjYxNzQgNjUuNzg2OCAzOC45MTg4QzY1LjUyMDIgMzkuMjIwMiA2NS4zNzMgMzkuNjA4NyA2NS4zNzMgNDAuMDExQzY1LjM3MyA0MC40MTM0IDY1LjUyMDIgNDAuODAxOCA2NS43ODY4IDQxLjEwMzJDNjYuMDUzNCA0MS40MDQ2IDY2LjQyMSA0MS41OTgxIDY2LjgyMDQgNDEuNjQ3M0M2Ny4yMTk4IDQxLjY5NjQgNjcuNjIzNCA0MS41OTc4IDY3Ljk1NTEgNDEuMzcwMUM2OC4yODY5IDQxLjE0MjMgNjguNTIzOSA0MC44MDExIDY4LjYyMTQgNDAuNDEwN0w3MC4xMTY2IDQxLjU1MzVDNzAuMjM4NSA0MS42NDkyIDcwLjMzMzcgNDEuNzc0NyA3MC4zOTMgNDEuOTE3OUM3MC40NTIzIDQyLjA2MTEgNzAuNDczOCA0Mi4yMTcxIDcwLjQ1NTQgNDIuMzcxTDY5LjY0NjggNDguNTg2TDc2LjIyODQgMzkuOTk5N1oiIGZpbGw9IiNFQkE0NUMiLz4NCjxwYXRoIGQ9Ik0xMi45Njg1IDM4LjM1NTlDMTIuNjAxNSAzOC4zNTU4IDEyLjI0NTIgMzguNDc5MSAxMS45NTY3IDM4LjcwNkMxMS42NjgzIDM4LjkzMyAxMS40NjQ3IDM5LjI1MDMgMTEuMzc4NSAzOS42MDdMOS44Nzg3NiAzOC40NTk4QzkuNzU2OSAzOC4zNjQgOS42NjE3MyAzOC4yMzg1IDkuNjAyMzkgMzguMDk1M0M5LjU0MzA2IDM3Ljk1MjIgOS41MjE1NiAzNy43OTYxIDkuNTM5OTcgMzcuNjQyMkwxMC4zNTc2IDMxLjQwOTJMMy43NzE0OCAzOS45OTA5TDEwLjM2NjYgNDguNTcyN0w5LjU2NzA3IDQyLjM2MjJDOS41NDU5MSA0Mi4yMDgxIDkuNTY2MTQgNDIuMDUxMiA5LjYyNTY4IDQxLjkwNzVDOS42ODUyMSA0MS43NjM5IDkuNzgxOTIgNDEuNjM4NiA5LjkwNTg3IDQxLjU0NDdMMTEuNDAxMSA0MC4zOTc0QzExLjQ3NjMgNDAuNjk1MSAxMS42MzM3IDQwLjk2NTYgMTEuODU1MSA0MS4xNzgyQzEyLjA3NjYgNDEuMzkwOCAxMi4zNTMzIDQxLjUzNjkgMTIuNjUzOCA0MS42QzEyLjk1NDMgNDEuNjYzMSAxMy4yNjY0IDQxLjY0MDYgMTMuNTU0NyA0MS41MzVDMTMuODQzIDQxLjQyOTQgMTQuMDk1OCA0MS4yNDUgMTQuMjg0NSA0MS4wMDI4QzE0LjQ3MzEgNDAuNzYwNiAxNC41OSA0MC40NzAzIDE0LjYyMTcgNDAuMTY1QzE0LjY1MzUgMzkuODU5NyAxNC41OTg5IDM5LjU1MTUgMTQuNDY0MSAzOS4yNzU3QzE0LjMyOTMgMzguOTk5OSAxNC4xMTk4IDM4Ljc2NzQgMTMuODU5NCAzOC42MDQ4QzEzLjU5OSAzOC40NDIyIDEzLjI5ODEgMzguMzU1OSAxMi45OTExIDM4LjM1NTkiIGZpbGw9IiNFQkE0NUMiLz4NCjxwYXRoIGQ9Ik02NS42MTI4IDE0LjM4NTRMNTQuODc5OSAxMi45NzE3TDU5Ljg0ODggMTYuNzk3M0M1OS45NyAxNi44OTI3IDYwLjA2NDcgMTcuMDE3NCA2MC4xMjQgMTcuMTU5OEM2MC4xODMzIDE3LjMwMjEgNjAuMjA1MiAxNy40NTcyIDYwLjE4NzYgMTcuNjEwM0w1OS45MzkyIDE5LjQ4MDNDNTkuNTk0MyAxOS4yNzIzIDU5LjE4NTMgMTkuMTk3NiA1OC43ODkyIDE5LjI3MDVDNTguMzkzMSAxOS4zNDM0IDU4LjAzNzQgMTkuNTU4NyA1Ny43ODkxIDE5Ljg3NThDNTcuNTQwOSAyMC4xOTI5IDU3LjQxNzMgMjAuNTg5OSA1Ny40NDE4IDIwLjk5MThDNTcuNDY2MiAyMS4zOTM4IDU3LjYzNjkgMjEuNzcyOSA1Ny45MjE2IDIyLjA1NzZDNTguMjA2NCAyMi4zNDI0IDU4LjU4NTYgMjIuNTEzMSA1OC45ODc2IDIyLjUzNzVDNTkuMzg5NiAyMi41NjE5IDU5Ljc4NjYgMjIuNDM4MyA2MC4xMDM3IDIyLjE5MDFDNjAuNDIwOSAyMS45NDE5IDYwLjYzNjIgMjEuNTg2MiA2MC43MDkxIDIxLjE5MDJDNjAuNzgyIDIwLjc5NDIgNjAuNzA3MyAyMC4zODUxIDYwLjQ5OTMgMjAuMDQwM0w2Mi4zNjk0IDE5Ljc5MTlDNjIuNTIyNiAxOS43NzQzIDYyLjY3NzggMTkuNzk2MiA2Mi44MjAxIDE5Ljg1NTVDNjIuOTYyNCAxOS45MTQ4IDYzLjA4NzIgMjAuMDA5NSA2My4xODI1IDIwLjEzMDdMNjcuMDA4NiAyNS4xMjE2TDY1LjYxMjggMTQuMzg1NFoiIGZpbGw9IiM4RUM1RDUiLz4NCjxwYXRoIGQ9Ik0xOS43OTUxIDYyLjM4NTJMMjAuMDQzNiA2MC41MTUzQzIwLjM4MjYgNjAuNzI5NyAyMC43ODg1IDYwLjgxMjQgMjEuMTg0NSA2MC43NDc3QzIxLjU4MDQgNjAuNjgzIDIxLjkzODkgNjAuNDc1NSAyMi4xOTIxIDYwLjE2NDNDMjIuNDQ1MiA1OS44NTMxIDIyLjU3NTUgNTkuNDU5OSAyMi41NTgzIDU5LjA1OTJDMjIuNTQxMSA1OC42NTg0IDIyLjM3NzUgNTguMjc3OSAyMi4wOTg1IDU3Ljk4OTZDMjEuODE5NiA1Ny43MDEzIDIxLjQ0NDYgNTcuNTI1MiAyMS4wNDQ2IDU3LjQ5NDhDMjAuNjQ0NiA1Ny40NjQzIDIwLjI0NzMgNTcuNTgxNSAxOS45Mjc5IDU3LjgyNDJDMTkuNjA4NSA1OC4wNjcgMTkuMzg5MSA1OC40MTg0IDE5LjMxMTQgNTguODExOUMxOS4yMzM3IDU5LjIwNTQgMTkuMzAyOSA1OS42MTM4IDE5LjUwNiA1OS45NTk3TDE3LjYzNTkgNjAuMjAzNkMxNy40ODI0IDYwLjIyNjQgMTcuMzI1NSA2MC4yMDY5IDE3LjE4MjMgNjAuMTQ3MkMxNy4wMzkgNjAuMDg3NSAxNi45MTQ3IDU5Ljk4OTkgMTYuODIyOCA1OS44NjQ5TDEyLjk5MjIgNTQuODk2NUwxNC4zODM1IDY1LjYwNTZMMjUuMTIwOSA2Ny4wMTQ4TDIwLjE1MiA2My4xODkyQzIwLjAzMDEgNjMuMDkzNCAxOS45MzQ5IDYyLjk2NzkgMTkuODc1NiA2Mi44MjQ3QzE5LjgxNjMgNjIuNjgxNiAxOS43OTQ4IDYyLjUyNTUgMTkuODEzMiA2Mi4zNzE2IiBmaWxsPSIjOEVDNUQ1Ii8+DQo8cGF0aCBkPSJNNjMuMjAxMSA1OS44NjQ2QzYzLjEwNzkgNTkuOTg3MSA2Mi45ODQxIDYwLjA4MjkgNjIuODQyMiA2MC4xNDI0QzYyLjcwMDMgNjAuMjAxOCA2Mi41NDUyIDYwLjIyMjkgNjIuMzkyNSA2MC4yMDM0TDYwLjUyMjQgNTkuOTU1QzYwLjczMjIgNTkuNjEgNjAuODA4NiA1OS4yMDAyIDYwLjczNyA1OC44MDI5QzYwLjY2NTQgNTguNDA1NSA2MC40NTA5IDU4LjA0ODEgNjAuMTMzOSA1Ny43OThDNTkuODE2OSA1Ny41NDc5IDU5LjQxOTMgNTcuNDIyNSA1OS4wMTYyIDU3LjQ0NTRDNTguNjEzIDU3LjQ2ODMgNTguMjMyMiA1Ny42Mzc5IDU3Ljk0NTUgNTcuOTIyMkM1Ny42NTg5IDU4LjIwNjYgNTcuNDg2MiA1OC41ODYgNTcuNDYgNTguOTg4OUM1Ny40MzM5IDU5LjM5MTggNTcuNTU2MSA1OS43OTAzIDU3LjgwMzcgNjAuMTA5M0M1OC4wNTEyIDYwLjQyODMgNTguNDA3IDYwLjY0NTYgNTguODAzOCA2MC43MjA0QzU5LjIwMDYgNjAuNzk1MSA1OS42MTExIDYwLjcyMjEgNTkuOTU3NyA2MC41MTVMNjAuMjA2MiA2Mi4zODQ5QzYwLjIyNyA2Mi41MzgzIDYwLjIwNjYgNjIuNjk0NSA2MC4xNDcgNjIuODM3NEM2MC4wODc1IDYyLjk4MDMgNTkuOTkxIDYzLjEwNDcgNTkuODY3NCA2My4xOThMNTQuODk4NCA2Ny4wMjgxTDY1LjYxNzggNjUuNjA1NEw2Ny4wMzE3IDU0Ljg2OTFMNjMuMjAxMSA1OS44NjQ2WiIgZmlsbD0iIzQwOEQ4NyIvPg0KPHBhdGggZD0iTTIwLjEyODIgMTYuODI0M0wyNS4xMTk3IDEyLjk5NDFMMTQuMzgyMyAxNC4zODUzTDEyLjk2MzkgMjUuMTIxNUwxNi43OSAyMC4xNTMxQzE2Ljg4NTcgMjAuMDMxMyAxNy4wMTEzIDE5LjkzNjEgMTcuMTU0NCAxOS44NzY4QzE3LjI5NzYgMTkuODE3NSAxNy40NTM3IDE5Ljc5NiAxNy42MDc2IDE5LjgxNDRMMTkuNDc3NyAyMC4wNjI4QzE5LjI2OTcgMjAuNDA3NiAxOS4xOTUxIDIwLjgxNjYgMTkuMjY3OSAyMS4yMTI3QzE5LjM0MDggMjEuNjA4NyAxOS41NTYxIDIxLjk2NDQgMTkuODczMyAyMi4yMTI2QzIwLjE5MDQgMjIuNDYwOCAyMC41ODc0IDIyLjU4NDMgMjAuOTg5NCAyMi41NTk5QzIxLjM5MTQgMjIuNTM1NSAyMS43NzA2IDIyLjM2NDggMjIuMDU1NCAyMi4wODAxQzIyLjM0MDEgMjEuNzk1NCAyMi41MTA4IDIxLjQxNjIgMjIuNTM1MyAyMS4wMTQzQzIyLjU1OTcgMjAuNjEyMyAyMi40MzYxIDIwLjIxNTQgMjIuMTg3OSAxOS44OTgyQzIxLjkzOTYgMTkuNTgxMSAyMS41ODM5IDE5LjM2NTggMjEuMTg3OCAxOS4yOTNDMjAuNzkxNyAxOS4yMjAxIDIwLjM4MjcgMTkuMjk0NyAyMC4wMzc4IDE5LjUwMjdMMTkuNzkzOSAxNy42MzI4QzE5Ljc3MTIgMTcuNDc5NyAxOS43OTAyIDE3LjMyMzQgMTkuODQ5IDE3LjE4MDNDMTkuOTA3OSAxNy4wMzcxIDIwLjAwNDMgMTYuOTEyNiAyMC4xMjgyIDE2LjgxOTgiIGZpbGw9IiM0MDhEODciLz4NCjxwYXRoIGQ9Ik02MS43Njg1IDMxLjk3MzVDNjEuNzY4NSAzMS45NzM1IDU5LjE0NDMgMzQuNjgzNSA1OS4wNTg1IDM2LjM5OTlDNTguOTgyOSAzNy43NzA2IDU5LjEzNTUgMzkuMTQ0MyA1OS41MTAyIDQwLjQ2NDlDNTkuODUzNCA0MS45NTA5IDYwLjQ0NTEgNDUuNTUwNyA2MC4yNTk5IDQ2Ljk4NzFDNjAuMDc0NyA0OC40MjM0IDU4LjU3NTIgNTAuODY2OSA1OC41NzUyIDUwLjg2NjlDNTguNTc1MiA1MC44NjY5IDU5LjMwMjQgNTAuNDE1MiA2MC40Njc3IDQ4LjMxMDVDNjEuNjMzIDQ2LjIwNTcgNjEuOTQ5MiA0NS4yMTIgNjIuMDYyMSA0My4yNjk4QzYyLjE3NSA0MS4zMjc2IDYxLjI4OTcgMzcuNDc5NCA2MS4xNTg4IDM2LjA4ODJDNjEuMDI3OCAzNC42OTcxIDYwLjcyOTcgMzMuNjA0IDYxLjgwMDEgMzEuOTYiIGZpbGw9IiMyMDMwMzIiLz4NCjxwYXRoIGQ9Ik01OC4xMDQzIDMyLjk5OTNDNTguNTU2IDMyLjk5OTMgNTguNDcwMSAzMy41MTQyIDU4LjEwNDMgMzQuMzAwMUM1Ny45MTI0IDM0LjcwMjMgNTcuNjk5OCAzNS4wOTQzIDU3LjQ2NzQgMzUuNDc0NUM1Ny4zODYxIDM1LjY2ODcgNTcuMTMzMiAzNi40OTk4IDU3LjcxNTggMzUuNjU1MUM1OC4yOTg1IDM0LjgxMDUgNTkuMTg4MyAzMy4zNjUyIDU5LjE4ODMgMzMuMzY1MkM1OS4xODgzIDMzLjM2NTIgNjAuMDkxNiAzMi4wNTUzIDYwLjAxOTQgMzEuNTU4NUM1OS45NDcxIDMxLjA2MTYgNTkuNzM0OCAzMC45MDgxIDU4Ljk1NzkgMzAuODA0MkM1OC4xODExIDMwLjcwMDMgNTguMTQwNCAyOS44MjQxIDU4LjYyODIgMjguODA3OEM1OS4xMTYgMjcuNzkxNSA1OS4wMjU3IDI3LjczNzMgNTguNjI4MiAyOC4yMzg3QzU4LjIzMDcgMjguNzQwMSA1Ni42OTA2IDMwLjg2MjkgNTYuNzEzMSAzMS44NTIxQzU2LjczNTcgMzIuODQxMiA1Ny42MzkxIDMyLjk3MjIgNTguMDY4MSAzMi45ODEyIiBmaWxsPSIjMjAzMDMyIi8+DQo8cGF0aCBkPSJNNTYuMjEzNCAzNy42NDI4QzU0LjY2NCAzNi44MjA3IDU1LjA1MjUgMzYuNDA5NyA1NS41MzEzIDM1LjM4NDRDNTYuMDEwMSAzNC4zNTkxIDU0Ljc5OTUgMzUuNTY5NiA1NC4wODEzIDM2LjYzMUM1My4zNjMxIDM3LjY5MjUgNTMuNDk4NiAzOC40MDYxIDUzLjQ5ODYgMzguNDA2MUM1Mi44MzkgMzguMjAyOCA1Mi4yNzg5IDM4LjUwMDkgNTEuNDYxMyAzOS41OTRDNTAuOTI5NSA0MC40MzE4IDUwLjYyNTkgNDEuMzk0IDUwLjU4MDQgNDIuMzg1M0M0OC41Mzg3IDQyLjQzNSA0OC4wNTA4IDM5LjIyMzYgNDguMjA4OSAzNy4xNDE0QzQ4LjM2NyAzNS4wNTkyIDQ5Ljc1ODMgMzMuMzU2NCA1MC4yMDU1IDMyLjc2NDdDNTAuNjUyNyAzMi4xNzMgNTAuMzYzNiAzMi4xNDU5IDUwLjAyNDggMzIuMzg1M0M0OC42MTcxIDMzLjYyMjYgNDcuNDQyMiAzNS4xMDE4IDQ2LjU1NTYgMzYuNzUzQzQ1LjQwMzcgMzkuMDExMyA0Ni4yNDg0IDQwLjgxOCA0Ni44MTc2IDQzLjI5NzdDNDcuMTYwMyA0NC42NTM2IDQ3LjMxMjMgNDYuMDUwNyA0Ny4yNjkzIDQ3LjQ0ODZDNDUuNjI5NiA0OC44ODQ5IDQyLjQ2NzUgNDkuODY5NSAzOS43NzUyIDQ5LjUzNTNDMzcuMDgzIDQ5LjIwMSAzOC4yNjIgNDQuODM3OSAzOC43OTUgNDMuNDYwM0MzOS4zMjggNDIuMDgyNyAzOC45MTI1IDQyLjMwODUgMzcuOTQxMyA0NC40OTkxQzM2Ljk3IDQ2LjY4OTcgMzYuMjQyOCA0OS41NzE0IDM4LjEyMTkgNTEuMDk4MUM0MC4wMDExIDUyLjYyNDcgNDMuNzIzMyA1Mi40MTI0IDQ2LjM1NjggNTAuMjc2QzQ4Ljk5MDQgNDguMTM5NiA0OS4xODQ2IDQ0LjY3OTggNDkuMTg0NiA0NC42Nzk4QzQ5LjY3NjYgNDQuOTg0MSA1MC4yNDM2IDQ1LjE0NTMgNTAuODIyMSA0NS4xNDUzQzUxLjQwMDYgNDUuMTQ1MyA1MS45Njc3IDQ0Ljk4NDEgNTIuNDU5NiA0NC42Nzk4QzU0Ljg3NjMgNDUuNzUwMyA1Ny4wODk4IDQ0LjIyODEgNTguMDI0OCA0MS41MTgxQzU4Ljk1OTkgMzguODA4MSA1Ny43ODU0IDM4LjQ5NjQgNTYuMjE3OSAzNy42NzQ0TTUyLjY5NDUgNDEuOTAyQzUyLjQyNzcgNDEuNzg5NiA1Mi4xOTk4IDQxLjYwMTIgNTIuMDM5MSA0MS4zNjAzQzUxLjg3ODUgNDEuMTE5NCA1MS43OTIyIDQwLjgzNjYgNTEuNzkxMSA0MC41NDdDNTIuMTY2OCA0MC40MTE3IDUyLjU3MTggNDAuMzc4NSA1Mi45NjQ2IDQwLjQ1MDdDNTMuMzU3NCA0MC41MjI5IDUzLjcyNCA0MC42OTggNTQuMDI3MSA0MC45NThDNTMuNjIwOCA0MS4zMzcxIDUzLjE2NDkgNDEuNjU5MiA1Mi42NzE5IDQxLjkxNTZNNTQuNjU5NSA0Mi4yODE0QzU0LjgxMzEgNDEuODg2MiA1NC44ODMxIDQxLjQ2MzQgNTQuODY1MiA0MS4wMzk4QzU0Ljg0NzMgNDAuNjE2MSA1NC43NDE5IDQwLjIwMDcgNTQuNTU1NiAzOS44MTk4QzU0LjU1NTYgMzkuODE5OCA1Ni4yNjc2IDQwLjU4MzEgNTYuNjg3NyA0MS43NDg1QzU2LjY4NzcgNDEuNzQ4NSA1Ni41OTc0IDQyLjA2NDYgNTQuNjU5NSA0Mi4yODE0WiIgZmlsbD0iIzIwMzAzMiIvPg0KPHBhdGggZD0iTTM5LjgzMjggNDAuOTIxNkMzOS43OTE5IDQxLjA0NDUgMzkuNzgwMyA0MS4xNzUyIDM5Ljc5ODkgNDEuMzAzNEMzOS44MTc1IDQxLjQzMTUgMzkuODY1OSA0MS41NTM2IDM5Ljk0IDQxLjY1OThDNDAuMDE0MiA0MS43NjYgNDAuMTEyMSA0MS44NTMzIDQwLjIyNjEgNDEuOTE0OUM0MC4zNCA0MS45NzY2IDQwLjQ2NjggNDIuMDEwNyA0MC41OTYyIDQyLjAxNDZDNDEuMTQ5NyA0Mi4xMDMgNDEuNzE1NSA0Mi4wNzY5IDQyLjI1ODYgNDEuOTM3OEM0Mi44MDg1IDQwLjk4NSA0My4xNzkgMzkuOTM5NCA0My4zNTE3IDM4Ljg1MjlDNDMuNTQxNCAzNy4yODU2IDQxLjc3NTIgMzYuOTMzMyA0MS4xODggMzcuMDEwMUM0MC42MDA3IDM3LjA4NjkgMzkuMTU1MiAzNy41NDMxIDM3LjczNjggMzkuMjY4NUMzNi4zMTg0IDQwLjk5MzkgMzUuOTc1MSA0Mi40NTczIDM0Ljk4MTMgNDMuNDY0NUMzNC41OTk4IDQzLjg4NDYgMzQuMTI2OCA0NC4yMTE0IDMzLjU5ODkgNDQuNDE5N0MzMy4wNzEgNDQuNjI4IDMyLjUwMjMgNDQuNzEyMyAzMS45MzY3IDQ0LjY2NTlDMzEuMDMzMyA0NC41NzExIDI5LjY0NjUgNDQuMzA0NiAyOS4zMTIyIDQyLjY4MzFDMjkuMzEyMiA0Mi42ODMxIDMxLjcxOTkgNDIuNzczNCAzMy4zMDk5IDQxLjYzMDdDMzQuOSA0MC40ODggMzYuMTY0OCAzOS40OTQzIDM2Ljk5MTUgMzYuNjYyM0MzNy44MTgxIDMzLjgzMDMgMzYuMTI0MiAzMi45OTkzIDM0LjkwNDUgMzMuMDQ5QzMzLjY4NDkgMzMuMDk4NiAzMS43NDI1IDM0LjUwNzkgMzAuOTIwMyAzNS42Nzc3QzMwLjI4MiAzNi42MTg0IDI5LjcwOTkgMzcuNjAyNCAyOS4yMDgzIDM4LjYyMjZDMjkuMjA4MyAzOC42MjI2IDI2LjIzNiAzNy42NDcgMjQuNjkxMSAzOC4wMjY0QzIzLjg4OTMgMzguMjMzNCAyMy4xNDAzIDM4LjYwNzYgMjIuNDkzMyAzOS4xMjQ1QzIxLjg0NjQgMzkuNjQxMyAyMS4zMTYxIDQwLjI4OTIgMjAuOTM3MyA0MS4wMjU1QzE5Ljk3OTYgNDIuNzA1NyAxOS40Mjg1IDQzLjkyNTIgMTkuMjkzIDQ0LjE4NzJDMTkuMjkzIDQ0LjE4NzIgMTcuMDM0NCA0OC44MjU4IDE1LjQ2MjQgNTAuMDU4OUMxMy44OTA0IDUxLjI5MiAxMy40NDc3IDUxLjY0NDMgMTUuMTIzNiA1MS4xMjk0QzE2Ljc5OTUgNTAuNjE0NCAxNy44NjU2IDQ5Ljg2OTIgMTguOTk0OSA0Ny42NDdDMjAuMTI0MiA0NS40MjQ3IDIxLjE1ODYgNDMuNjM2MSAyMi41NDA5IDQyLjU1NjZDMjMuMjc3MiA0MS45ODMgMjQuNTQ2NSA0MS41OTQ2IDI2LjE5MDggNDIuMDIzN0MyNy44MzUxIDQyLjQ1MjcgMjguNDIyMyA0Mi41ODM3IDI4LjQyMjMgNDIuNTgzN0MyOC40MjIzIDQyLjU4MzcgMjguMjIzNiA0NS41NDY3IDI5LjYxOTQgNDYuODcwMUMzMC4wMDEzIDQ3LjIzMzMgMzAuNDU4IDQ3LjUwODUgMzAuOTU3NiA0Ny42NzY1QzMxLjQ1NzEgNDcuODQ0NiAzMS45ODczIDQ3LjkwMTMgMzIuNTExMSA0Ny44NDI4QzMzLjAzNDkgNDcuNzg0MyAzMy41Mzk2IDQ3LjYxMTkgMzMuOTg5NyA0Ny4zMzc3QzM0LjQzOTggNDcuMDYzNiAzNC44MjQ1IDQ2LjY5NDMgMzUuMTE2OCA0Ni4yNTU4QzM2LjYxMiA0NC4xMjg0IDM3LjY4MjYgNDEuNzEyIDM5LjgxNDcgNDAuODY3NE0zMi44MzExIDM2LjAxNjRDMzUuMzY5OCAzNC42NjE0IDM2LjMzMiAzNi4yOTY1IDM2LjMzMiAzNi4yOTY1QzM0LjY3MzMgMzcuODY0IDMyLjQ3NTQgMzguNzM0IDMwLjE5MzEgMzguNzI2NUMzMC4xOTMxIDM4LjcyNjUgMzAuNjgwOSAzNy4xNDU2IDMyLjgzMTEgMzYuMDE2NFoiIGZpbGw9IiMyMDMwMzIiLz4NCjwvc3ZnPg0K" alt="أهل مصر" class="brand-mark">
+      <div class="brand-text">
+        <strong>مشروع إعادة تأهيل الناجين من الحروق</strong>
+        <span>مؤسسة أهل مصر · بدعم Drosos</span>
+      </div>
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzQgNTciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNEIyQzM4Ij48dGl0bGU+bG9nbzwvdGl0bGU+PHBhdGggZD0iTTcuMzY0IDYuNTk3djMuNDg5YzMuODMyLS4wMDYgMTkuNzI4LS4zMTQgMTMuOTU4IDYuNjE3LTUuMDM3IDYuMDUyLTI2Ljg5NCAxMi45NzQtMTkuOTg0IDI4LjYwMyA4LjAyMSAxOC4xNDIgNDMuMTc1IDEzIDQzLjE3NS0xMy41NzggMC0xMi45ODgtOS4xMzQtMjUuMTMtMzcuMTUtMjUuMTNaTTcuMjczIDQyLjM2YzAtMTMuNjIgMjUuNTctMjUuMjk4IDE2LjM1NC0zMS41NDQgMTIuMDM0IDMuNzcgMTQuNzg4IDE1LjAwMiAxMi41NzkgMjUuMzc1QzMxLjQ1IDU4LjUyNiA3LjI3MyA1NS4yNyA3LjI3MyA0Mi4zNlptNTYuMDc2LTExLjc1OGgxNi4zdjMuNTNINjcuMzE2djcuNTI4aDEwLjk5djMuNTI5aC0xMC45OXYxMC40NTNINjMuMzVWMzAuNjA0bC0uMDAyLS4wMDJabTE3LjM0NyAxNS45MzFjMC01LjQ3OCA0LjE2Ny05LjQ3NyA5LjUxLTkuNDc3IDUuMzQ0IDAgOS40NzggMy45OTkgOS40NzggOS40NzcgMCA1LjQ4LTQuMjY4IDkuNTExLTkuNDc4IDkuNTExcy05LjUxLTQuMDMyLTkuNTEtOS41MVptMTUuMDU2IDBjMC0zLjQyNy0yLjM4Ny01Ljk0Ny01LjU0Ni01Ljk0Ny0zLjE1OCAwLTUuNTQ1IDIuNTItNS41NDUgNS45NDcgMCAzLjQyOCAyLjM1MiA1Ljk4NCA1LjU0NSA1Ljk4NCAzLjE5NCAwIDUuNTQ2LTIuNTU0IDUuNTQ2LTUuOTg0Wm02LjMzMyAyLjE1VjM3LjQ2aDMuNzk5djEwLjg4OGMwIDIuNTIgMS42NDcgNC4xNjggMy45OTggNC4xNjggMi4zNTIgMCA0LjA2OC0xLjY4IDQuMDY4LTQuMzM2VjM3LjQ1N2gzLjc2NXYxOC4xODFoLTMuNTk2di0yLjI1MmMtMS4wMDkgMS43MTQtMi44OSAyLjY1Ni01LjE3NyAyLjY1Ni00LjEzNCAwLTYuODU3LTIuOTkxLTYuODU3LTcuMzU5Wm0xOC42OC0xMS4yMjRoMy42M3YyLjIxOGMxLjA0Mi0xLjcxNCAyLjg5LTIuNjIgNS4xNDMtMi42MiAzLjk2NSAwIDYuODU3IDIuODIyIDYuODU3IDYuODIydjExLjc2M2gtMy43NjNWNDQuOTJjMC0yLjY5LTEuNjQ3LTQuMzM2LTQuMDMyLTQuMzM2LTIuMzg2IDAtNC4wMzQgMS42NDctNC4wMzQgNC4zMzZ2MTAuNzIyaC0zLjc5OVYzNy40NmwtLjAwMi0uMDAyWm0xOC4wMTEgOS4wNzRjMC01LjM3NiAzLjkzMi05LjQ3NyA5LjEwOS05LjQ3NyAyLjUyIDAgNC41NjkuOTQgNS45NDcgMi41MnYtOC45NzJoMy43NjV2MjUuMDM4aC0zLjU5NlY1My4yOWMtMS4zNDQgMS43OC0zLjU5NiAyLjc1Ni02LjA4MyAyLjc1Ni01LjI0MyAwLTkuMTQyLTQuMTM0LTkuMTQyLTkuNTF2LS4wMDNabTE1LjA1NiAwYzAtMy40MjctMi4zODUtNS45NDctNS41NDUtNS45NDdzLTUuNTQ1IDIuNTItNS41NDUgNS45NDdjMCAzLjQyOCAyLjMxOCA1Ljk4NCA1LjU0NSA1Ljk4NHM1LjU0NS0yLjUyIDUuNTQ1LTUuOTg0Wm02LjE1NiA0LjMwMWMwLTcuNzA4IDExLjkzMS01LjAxOCAxMS45MzEtNy40MjcgMC0xLjc4LTEuNDQ1LTMuMDU5LTMuNjMtMy4wNTktMi4wMTYgMC0zLjU5NiAxLjE0My00LjMwMSAyLjgyM2wtMy4xNTgtMS41OGMxLjA0Mi0yLjY1NiA0LjEwMS00LjUzNyA3LjU2MS00LjUzNyA0LjMwMSAwIDcuMzI2IDIuNTg4IDcuMzI2IDYuMzUzVjU1LjY0aC0zLjYyOXYtMi4xMThjLTEuMzc4IDEuNjE0LTMuMzk0IDIuNTItNS45MTUgMi41Mi0zLjY5NiAwLTYuMTgzLTIuMDQ5LTYuMTgzLTUuMjFsLS4wMDIuMDAyWm02Ljc4OCAyLjE0YzYuMjA2IDAgNS4xNDMtNi42NSA1LjE0My02LjY1LTEuMjc0IDIuMDIzLTcuOTY2LjIyNC03Ljk2NiA0LjM3NSAwIDEuMzc4IDEuMTc2IDIuMjc2IDIuODIzIDIuMjc2Wm0xMy40ODctMy4yODJ2LTguODA2aC0zLjE5MlYzNy40NmguNTA1YzEuNjggMCAyLjY4OS0xLjA0MyAyLjY4OS0yLjc1NlYzMy4yOWgzLjc5OHY0LjE2OGg0LjEzNHYzLjQyN2gtNC4xMzR2OC42MzdjMCAxLjg1Ljg0IDIuOTU4IDMuMDI1IDIuOTU4LjMzNiAwIC44MDctLjAzMyAxLjI0NS0uMXYzLjI2Yy0uNjA1LjEtMS40NDUuMjAzLTIuMDUuMjAzLTMuODMxIDAtNi4wMTYtMi4yNTItNi4wMTYtNi4xNWwtLjAwNC0uMDAyWm0xMC42NzktMTkuMDloMy43OTlWMzQuNGgtMy43OTl2LTMuNzk4Wm0wIDYuODU3aDMuNzk5djE4LjE4aC0zLjc5OVYzNy40NlptNi4xMTMgOS4wNzRjMC01LjQ3OCA0LjE2OC05LjQ3NyA5LjUxMS05LjQ3NyA1LjM0MyAwIDkuNDc3IDMuOTk5IDkuNDc3IDkuNDc3IDAgNS40OC00LjI2NyA5LjUxMS05LjQ3NyA5LjUxMXMtOS41MTEtNC4wMzItOS41MTEtOS41MVptMTUuMDU2IDBjMC0zLjQyNy0yLjM4NS01Ljk0Ny01LjU0NS01Ljk0N3MtNS41NDYgMi41Mi01LjU0NiA1Ljk0N2MwIDMuNDI4IDIuMzUyIDUuOTg0IDUuNTQ2IDUuOTg0IDMuMTk0IDAgNS41NDUtMi41NTQgNS41NDUtNS45ODRabTYuMjYtOS4wNzRIMjIydjIuMjE4YzEuMDQzLTEuNzE0IDIuODktMi42MiA1LjE0My0yLjYyIDMuOTY2IDAgNi44NTcgMi44MjIgNi44NTcgNi44MjJ2MTEuNzYzaC0zLjc2M1Y0NC45MmMwLTIuNjktMS42NDctNC4zMzYtNC4wMzItNC4zMzZzLTQuMDMyIDEuNjQ3LTQuMDMyIDQuMzM2djEwLjcyMmgtMy43OTlWMzcuNDZsLS4wMDMtLjAwMlpNNjMuMzQ5IDBoOC4yYzcuNzk2IDAgMTIuODA0IDUuMDQxIDEyLjgwNCAxMi41MDIgMCA3LjQ2Mi01LjA0MSAxMi41MzYtMTIuODA1IDEyLjUzNmgtOC4yVjBabTguMjY4IDIxLjUwOWM1LjMxIDAgOC43MzctMy40OTcgOC43MzctOS4wMDdTNzYuOTI3IDMuNTMgNzEuNjE3IDMuNTNoLTQuMzAxdjE3Ljk4aDQuM3YtLjAwMloiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxwYXRoIGQ9Ik02My4zNDkgMGg4LjJjNy43OTYgMCAxMi44MDQgNS4wNDEgMTIuODA0IDEyLjUwMiAwIDcuNDYyLTUuMDQxIDEyLjUzNi0xMi44MDUgMTIuNTM2aC04LjJWMFptOC4yNjggMjEuNTA5YzUuMzEgMCA4LjczNy0zLjQ5NyA4LjczNy05LjAwN1M3Ni45MjcgMy41MyA3MS42MTcgMy41M2gtNC4zMDF2MTcuOThoNC4zdi0uMDAyWm0xOS4xNy0xNC42NTJ2Mi4zMThjLjk0LTEuODE2IDIuNjItMi41NTQgNC44MzktMi41NTRoMS4xMDl2My40NjFoLTEuNThjLTIuNTIgMC00LjIwMSAxLjYxMy00LjIwMSA0LjQ3djEwLjQ4NmgtMy43OTlWNi44NTdoMy42MzJabTYuMzkzIDkuMDc0YzAtNS40NzggNC4xNjctOS40NzcgOS41MS05LjQ3NyA1LjM0NCAwIDkuNDc4IDMuOTk5IDkuNDc4IDkuNDc3IDAgNS40OC00LjI2OCA5LjUxMS05LjQ3OCA5LjUxMS01LjIwOSAwLTkuNTEtNC4wMzItOS41MS05LjUxWm0xNS4wNTYgMGMwLTMuNDI3LTIuMzg3LTUuOTQ3LTUuNTQ2LTUuOTQ3LTMuMTU4IDAtNS41NDUgMi41Mi01LjU0NSA1Ljk0NyAwIDMuNDI4IDIuMzUyIDUuOTg0IDUuNTQ1IDUuOTg0IDMuMTk0IDAgNS41NDYtMi41NTQgNS41NDYtNS45ODNabTUuMTc2IDQuNDM3IDIuOTI1LTEuMzc4Yy45NzYgMi4wODMgMi43ODkgMy4zNiA0LjkwNyAzLjM2IDEuNzgxIDAgMy4wMjUtLjg3MyAzLjAyNS0yLjI1MXMtMS4yNzYtMS44ODMtMi40Mi0yLjE4NWwtMi44NTYtLjgwN2MtMy4xNTktLjkwNi00LjY3Mi0yLjc1Ni00LjY3Mi01LjIxIDAtMy4yNiAyLjc1Ni01LjQ0NSA2LjQ4Ni01LjQ0NSAzLjMyNyAwIDYuMTE2IDEuNzE0IDcuMTkyIDQuNjM5bC0yLjkyMyAxLjM3OGMtLjc0LTEuNzQ3LTIuMzg3LTIuODU2LTQuMzAxLTIuODU2LTEuNjggMC0yLjcyMi44NC0yLjcyMiAyLjExOHMxLjE3NSAxLjgxNiAyLjMxOCAyLjE1MWwyLjk1OC44NzRjMi45OTIuODczIDQuNjcyIDIuNzIyIDQuNjcyIDUuMjQzIDAgMy4yMjctMi43MjMgNS40NDUtNi43NTUgNS40NDUtMy43MjkgMC02LjcyMS0xLjk4Mi03LjgzLTUuMDc0bC0uMDA0LS4wMDJabTE2LjQ4My00LjQzN2MwLTUuNDc4IDQuMTY3LTkuNDc3IDkuNTExLTkuNDc3IDUuMzQzIDAgOS40NzcgMy45OTkgOS40NzcgOS40NzcgMCA1LjQ4LTQuMjY4IDkuNTExLTkuNDc3IDkuNTExLTUuMjEgMC05LjUxMS00LjAzMi05LjUxMS05LjUxWm0xNS4wNTYgMGMwLTMuNDI3LTIuMzg3LTUuOTQ3LTUuNTQ1LTUuOTQ3LTMuMTU5IDAtNS41NDYgMi41Mi01LjU0NiA1Ljk0NyAwIDMuNDI4IDIuMzUyIDUuOTg0IDUuNTQ2IDUuOTg0IDMuMTkzIDAgNS41NDUtMi41NTQgNS41NDUtNS45ODNabTUuMTc2IDQuNDM3IDIuOTI1LTEuMzc4Yy45NzYgMi4wODMgMi43ODkgMy4zNiA0LjkwOCAzLjM2IDEuNzggMCAzLjAyNC0uODczIDMuMDI0LTIuMjUxcy0xLjI3Ni0xLjg4My0yLjQyLTIuMTg1bC0yLjg1Ni0uODA3Yy0zLjE1OS0uOTA2LTQuNjcyLTIuNzU2LTQuNjcyLTUuMjEgMC0zLjI2IDIuNzU2LTUuNDQ1IDYuNDg2LTUuNDQ1IDMuMzI3IDAgNi4xMTcgMS43MTQgNy4xOTIgNC42MzlsLTIuOTIzIDEuMzc4Yy0uNzQtMS43NDctMi4zODctMi44NTYtNC4zMDEtMi44NTYtMS42OCAwLTIuNzIyLjg0LTIuNzIyIDIuMTE4czEuMTc1IDEuODE2IDIuMzE4IDIuMTUxbDIuOTU4Ljg3NGMyLjk5Mi44NzMgNC42NzIgMi43MjIgNC42NzIgNS4yNDMgMCAzLjIyNy0yLjcyMyA1LjQ0NS02Ljc1NSA1LjQ0NS0zLjcyOSAwLTYuNzIxLTEuOTgyLTcuODMtNS4wNzRsLS4wMDQtLjAwMloiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvc3ZnPg==" alt="Drosos" class="brand-drosos">
+    </div>
+  </header>
+
+  <section class="periodbar">
+    <div class="seg" id="periodSeg">
+      <button data-p="day">يومي</button>
+      <button data-p="week">أسبوعي</button>
+      <button data-p="month" class="on">شهري</button>
+      <button data-p="quarter">ربع</button>
+      <button data-p="half">نصف</button>
+      <button data-p="year">سنة</button>
+      <button data-p="custom">مخصص</button>
+    </div>
+    <div class="periodnav">
+      <button id="prevP" aria-label="الفترة السابقة">‹</button>
+      <div class="plabel"><span id="periodLabel">—</span><small id="periodSub">—</small></div>
+      <button id="nextP" aria-label="الفترة التالية">›</button>
+    </div>
+    <div id="customRange" class="custom hidden">
+      <label>من <input type="date" id="fromD"></label>
+      <label>إلى <input type="date" id="toD"></label>
+    </div>
+  </section>
+
+  <main>
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dash" class="view">
+      <div id="watchdog" class="hidden"></div>
+      <div class="filterbar">
+        <button id="openFilters" class="fbtn">الفلاتر <span class="badge" id="filterCount">0</span></button>
+        <button id="resetFilters" class="fbtn ghost">مسح</button>
+      </div>
+      <div class="activechips" id="activeChips"></div>
+
+      <div id="emptyNotice" class="hidden"></div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <div class="cardhead"><h3>الحركة عبر الوقت</h3><span class="hint" id="trendHint"></span></div>
+        <div id="trendChart" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>التوزيع حسب فئة المشروع</h3><span class="hint">سجلات الحضور</span></div>
+        <div class="donutwrap"><div id="catDonut" class="donut"></div><div id="catLegend" class="legend"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>المستهدف مقابل المُنفَّذ</h3><span class="hint">أهداف غير مؤكدة</span></div>
+        <div id="targetBars" class="chart"></div>
+        <p class="foot">الأهداف المعتمدة: 900 / 900 / 500 / 200. الرقم على كل شريط = ناجون + مرافقون (مثال 380+18) حتى نهاية الفترة المختارة؛ المرافقون محتسبون داخل الهدف ومميّزون في العرض.</p>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>الجنس والفئة العمرية</h3><span class="hint" id="demoHint"></span></div>
+        <div id="genderBar" class="chart"></div>
+        <div id="ageBars" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>أنواع الأنشطة الأكثر تنفيذًا</h3><span class="hint">سجلات الحضور</span></div>
+        <div id="typeBars" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3>المحافظات</h3><span class="hint">سجلات الحضور</span></div>
+        <div id="govBars" class="chart"></div>
+      </div>
+
+      <div class="card health">
+        <div class="cardhead"><h3>حالة الإدخال</h3><span class="hint" id="healthHint"></span></div>
+        <div id="healthList" class="healthlist"></div>
+      </div>
+    </section>
+
+    <!-- ============ REPORTS ============ -->
+    <section id="view-reports" class="view hidden">
+      <div class="card noprint">
+        <div class="cardhead"><h3>تقرير جاهز</h3><span class="hint">من نفس البيانات والفلاتر</span></div>
+        <div class="seg seg-sm" id="reportSeg">
+          <button data-r="day">يومي</button>
+          <button data-r="week">أسبوعي</button>
+          <button data-r="month" class="on">شهري</button>
+          <button data-r="quarter">ربع</button>
+          <button data-r="half">نصف</button>
+          <button data-r="year">سنة</button>
+        </div>
+        <div class="reportactions">
+          <div class="seg seg-sm" id="reportLang">
+            <button data-l="ar" class="on">عربي</button>
+            <button data-l="en">English</button>
+          </div>
+        </div>
+        <div class="reportactions">
+          <button id="copyReport" class="fbtn">نسخ النص</button>
+          <button id="printReport" class="fbtn ghost">طباعة / PDF</button>
+        </div>
+      </div>
+      <div id="reportBody" class="report"></div>
+    </section>
+
+    <!-- ============ INDICATORS ============ -->
+    <section id="view-indicators" class="view hidden">
+      <div id="indSummary"></div>
+      <div id="indList"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-v="dash" class="on"><span class="ico">◧</span>اللوحة</button>
+    <button data-v="reports"><span class="ico">▤</span>التقارير</button>
+    <button data-v="indicators"><span class="ico">◈</span>المؤشرات</button>
+  </nav>
+</div>
+
+<!-- filter sheet -->
+<div class="sheet hidden" id="filterSheet">
+  <div class="sheethead"><h3>الفلاتر</h3><button id="closeFilters">تم</button></div>
+  <div class="sheetbody" id="filterBody"></div>
+  <div class="sheetfoot"><button id="clearFilters" class="fbtn ghost">مسح الكل</button></div>
+</div>
+<div class="sheet hidden" id="traceSheet">
+  <div class="sheethead"><h3 id="traceTitle">من أين جاء الرقم</h3><button id="closeTrace">إغلاق</button></div>
+  <div class="sheetbody" id="traceBody"></div>
+</div>
+<div class="scrim hidden" id="scrim"></div>
+
+<script>window.__INDICATORS__=[
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O1.1",
+  "indicator": "Percentage of burn survivors showing improved psychological well-being between baseline and endline assessments  (proposed)",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الناجين من الحروق الذين أظهروا تحسّنًا في الصحة النفسية بين القياس القبلي والبعدي (مقترح)",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O1.2",
+  "indicator": "Number of burn survivors showing a reduction in symptoms of depression, anxiety, and post-traumatic stress disorder (PTSD)",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد الناجين من الحروق الذين أظهروا انخفاضًا في أعراض الاكتئاب والقلق واضطراب ما بعد الصدمة (PTSD)",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O1.3",
+  "indicator": "Average satisfaction rating of burn survivors regarding psychosocial support services provided",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا الناجين عن خدمات الدعم النفسي والاجتماعي المقدَّمة",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.1: Comprehensive Psychosocial Support Provided to Burn Survivors",
+  "code": "OP1.1.1",
+  "indicator": "Number of burn survivors receiving counseling or therapy sessions",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors with Group therapy, One-to-One or Monthly support group records (Assessment excluded)",
+  "indicator_ar": "عدد الناجين من الحروق الذين تلقّوا جلسات إرشاد أو علاج نفسي",
+  "output_ar": "الناتج 1.1 · تقديم دعم نفسي واجتماعي شامل للناجين من الحروق"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.1: Comprehensive Psychosocial Support Provided to Burn Survivors",
+  "code": "OP1.1.2",
+  "indicator": "Number of therapy groups established and attended by burn survivors",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct therapy groups: GT-1, GT-2 ... plus GT-Parents groups (Session Num / Activity name)",
+  "indicator_ar": "عدد مجموعات العلاج النفسي التي أُنشئت وشارك فيها الناجون",
+  "output_ar": "الناتج 1.1 · تقديم دعم نفسي واجتماعي شامل للناجين من الحروق"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.1: Comprehensive Psychosocial Support Provided to Burn Survivors",
+  "code": "OP1.1.3",
+  "indicator": "Number of burn survivors receiving individual therapy sessions",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors with One-to-One records (type One-to-One, includes follow-up sessions)",
+  "indicator_ar": "عدد الناجين الذين تلقّوا جلسات علاج فردي",
+  "output_ar": "الناتج 1.1 · تقديم دعم نفسي واجتماعي شامل للناجين من الحروق"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.1: Comprehensive Psychosocial Support Provided to Burn Survivors",
+  "code": "OP1.1.4",
+  "indicator": "Number of burn survivors receiving group therapy sessions  (proposed)",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors with Group therapy records",
+  "indicator_ar": "عدد الناجين الذين تلقّوا جلسات علاج جماعي (مقترح)",
+  "output_ar": "الناتج 1.1 · تقديم دعم نفسي واجتماعي شامل للناجين من الحروق"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.1: Comprehensive Psychosocial Support Provided to Burn Survivors",
+  "code": "OP1.1.5",
+  "indicator": "Number of individual therapy sessions conducted",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Count of One-to-One records (one record = one session attended)",
+  "indicator_ar": "عدد جلسات العلاج الفردي المنفَّذة",
+  "output_ar": "الناتج 1.1 · تقديم دعم نفسي واجتماعي شامل للناجين من الحروق"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.2: Empowered Families and Support Systems of Burn Survivors",
+  "code": "OP1.2.1",
+  "indicator": "Number of families participating in support programs",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived (proxy)",
+  "how": "Family-member attendance records (Type = Accompanying person) in ER1 activities and family types. Families are not uniquely identifiable in the data",
+  "indicator_ar": "عدد الأسر المشاركة في برامج الدعم",
+  "output_ar": "الناتج 1.2 · تمكين أسر الناجين ومنظومات الدعم المحيطة بهم"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.2: Empowered Families and Support Systems of Burn Survivors",
+  "code": "OP1.2.2",
+  "indicator": "Number of families reporting gained knowledge",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد الأسر التي أفادت بتحصيل معرفة جديدة",
+  "output_ar": "الناتج 1.2 · تمكين أسر الناجين ومنظومات الدعم المحيطة بهم"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.2: Empowered Families and Support Systems of Burn Survivors",
+  "code": "OP1.2.3",
+  "indicator": "Number of family guides developed",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد أدلة إرشاد الأسر التي أُعدّت",
+  "output_ar": "الناتج 1.2 · تمكين أسر الناجين ومنظومات الدعم المحيطة بهم"
+ },
+ {
+  "outcome": "Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors",
+  "output": "Output 1.2: Empowered Families and Support Systems of Burn Survivors",
+  "code": "OP1.2.4",
+  "indicator": "Average satisfaction rating of families regarding support services provided",
+  "category": "ER1: Psychosocial Support",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا الأسر عن خدمات الدعم المقدَّمة",
+  "output_ar": "الناتج 1.2 · تمكين أسر الناجين ومنظومات الدعم المحيطة بهم"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O2.1",
+  "indicator": "Percentage of community members reached by awareness programs demonstrating increased knowledge of burn prevention and treatment (pre/post)  (proposed)",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة أفراد المجتمع الذين وصلتهم برامج التوعية وأظهروا زيادة في المعرفة بالوقاية من الحروق وعلاجها (قبلي/بعدي) (مقترح)",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O2.2",
+  "indicator": "Percentage of burn survivors reporting improved social acceptance and inclusion within their communities",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الناجين الذين أفادوا بتحسّن القبول الاجتماعي والدمج داخل مجتمعاتهم",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O2.3",
+  "indicator": "Number of community spaces (schools and corporates) reporting willingness to adopt burn survivors’ integration",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد المساحات المجتمعية (مدارس وشركات) التي أبدت استعدادها لتطبيق دمج الناجين",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.1: Awareness Programs Developed to Support Social Reintegration",
+  "code": "OP2.1.1",
+  "indicator": "Number of informative materials distributed",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "No distribution log in the data. Enter materials distributed",
+  "indicator_ar": "عدد المواد التوعوية الموزَّعة",
+  "output_ar": "الناتج 2.1 · برامج توعية لدعم إعادة الدمج الاجتماعي"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.1: Awareness Programs Developed to Support Social Reintegration",
+  "code": "OP2.1.2",
+  "indicator": "Number of inclusion programs conducted in schools and universities",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under type: Conduct awareness sessions in schools and universities",
+  "indicator_ar": "عدد برامج الدمج المنفَّذة في المدارس والجامعات",
+  "output_ar": "الناتج 2.1 · برامج توعية لدعم إعادة الدمج الاجتماعي"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.1: Awareness Programs Developed to Support Social Reintegration",
+  "code": "OP2.1.3",
+  "indicator": "Number of inclusion programs conducted in corporates",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under type: Organize corporate inclusion programs",
+  "indicator_ar": "عدد برامج الدمج المنفَّذة داخل الشركات",
+  "output_ar": "الناتج 2.1 · برامج توعية لدعم إعادة الدمج الاجتماعي"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.1: Awareness Programs Developed to Support Social Reintegration",
+  "code": "OP2.1.4",
+  "indicator": "Number of community members reached through awareness programs",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived (proxy)",
+  "how": "Unique people (survivors) with records under awareness types and Events. Note: the coding course is currently coded under Develop and distribute awareness materials",
+  "indicator_ar": "عدد أفراد المجتمع الذين وصلت إليهم برامج التوعية",
+  "output_ar": "الناتج 2.1 · برامج توعية لدعم إعادة الدمج الاجتماعي"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.2: Peer-to-Peer Support Groups Established",
+  "code": "OP2.2.1",
+  "indicator": "Number of peer-to-peer support groups established",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under Monthly support group / Establish support group sessions",
+  "indicator_ar": "عدد مجموعات الدعم بين النظراء التي أُنشئت",
+  "output_ar": "الناتج 2.2 · إنشاء مجموعات دعم بين النظراء"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.2: Peer-to-Peer Support Groups Established",
+  "code": "OP2.2.2",
+  "indicator": "Number of burn survivors actively participating in peer-to-peer groups",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors under Monthly support group / Establish support group sessions",
+  "indicator_ar": "عدد الناجين المشاركين بفاعلية في مجموعات النظراء",
+  "output_ar": "الناتج 2.2 · إنشاء مجموعات دعم بين النظراء"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.2: Peer-to-Peer Support Groups Established",
+  "code": "OP2.2.3",
+  "indicator": "Number of peer mentorship programs implemented  (proposed)",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under type: Peer-to-Peer Mentorship",
+  "indicator_ar": "عدد برامج الإرشاد بين النظراء المنفَّذة (مقترح)",
+  "output_ar": "الناتج 2.2 · إنشاء مجموعات دعم بين النظراء"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.2: Peer-to-Peer Support Groups Established",
+  "code": "OP2.2.4",
+  "indicator": "Number of monthly resilience workshops conducted  (proposed)",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under type: Monthly resilience workshops",
+  "indicator_ar": "عدد ورش المرونة النفسية الشهرية المنفَّذة (مقترح)",
+  "output_ar": "الناتج 2.2 · إنشاء مجموعات دعم بين النظراء"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.3: Social and Recreational Activities Organized",
+  "code": "OP2.3.1",
+  "indicator": "Number of day trips organized",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under type: Trips",
+  "indicator_ar": "عدد الرحلات اليومية المنظَّمة",
+  "output_ar": "الناتج 2.3 · تنظيم أنشطة اجتماعية وترفيهية"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.3: Social and Recreational Activities Organized",
+  "code": "OP2.3.2",
+  "indicator": "Number of camps organized",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under type: Camps",
+  "indicator_ar": "عدد المعسكرات المنظَّمة",
+  "output_ar": "الناتج 2.3 · تنظيم أنشطة اجتماعية وترفيهية"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.3: Social and Recreational Activities Organized",
+  "code": "OP2.3.3",
+  "indicator": "Number of recreational activities organized",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct activities under Events, Social gathering, Social Reintegration Activity, Recreational and cultural activities",
+  "indicator_ar": "عدد الأنشطة الترفيهية المنظَّمة",
+  "output_ar": "الناتج 2.3 · تنظيم أنشطة اجتماعية وترفيهية"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.3: Social and Recreational Activities Organized",
+  "code": "OP2.3.4",
+  "indicator": "Number of burn survivors participating in and engaging in social and recreational activities",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors under Trips, Camps, Events, Social gathering, Social Reintegration, Recreational activities",
+  "indicator_ar": "عدد الناجين المشاركين والمنخرطين في الأنشطة الاجتماعية والترفيهية",
+  "output_ar": "الناتج 2.3 · تنظيم أنشطة اجتماعية وترفيهية"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.3: Social and Recreational Activities Organized",
+  "code": "OP2.3.5",
+  "indicator": "Number of burn survivors’ family members participating in and engaging in social activities",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived (proxy)",
+  "how": "Family-member attendance records (Accompanying person) under the same types",
+  "indicator_ar": "عدد أفراد أسر الناجين المشاركين والمنخرطين في الأنشطة الاجتماعية",
+  "output_ar": "الناتج 2.3 · تنظيم أنشطة اجتماعية وترفيهية"
+ },
+ {
+  "outcome": "Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors",
+  "output": "Output 2.3: Social and Recreational Activities Organized",
+  "code": "OP2.3.6",
+  "indicator": "Average satisfaction of participants attending social and recreational activities",
+  "category": "ER4,5: Social Adaptability",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط رضا المشاركين في الأنشطة الاجتماعية والترفيهية",
+  "output_ar": "الناتج 2.3 · تنظيم أنشطة اجتماعية وترفيهية"
+ },
+ {
+  "outcome": "Intermediate Outcome 3: Enhanced Skill Development of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O3.1",
+  "indicator": "Percentage of participating burn survivors demonstrating improved creative expression skills  (proposed)",
+  "category": "ER6: Skills Development",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الناجين المشاركين الذين أظهروا تحسّنًا في مهارات التعبير الإبداعي (مقترح)",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 3: Enhanced Skill Development of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O3.2",
+  "indicator": "Average satisfaction rating of burn survivor participants in development of skills and talents",
+  "category": "ER6: Skills Development",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا الناجين المشاركين عن تنمية المهارات والمواهب",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 3: Enhanced Skill Development of Burn Survivors",
+  "output": "Output 3.1: Talent Development and Creative Expression Programs Implemented",
+  "code": "OP3.1.1",
+  "indicator": "Number of burn survivors participating in skills development programs",
+  "category": "ER6: Skills Development",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors with any ER6 Skills Development record",
+  "indicator_ar": "عدد الناجين المشاركين في برامج تنمية المهارات",
+  "output_ar": "الناتج 3.1 · تنفيذ برامج تنمية المواهب والتعبير الإبداعي"
+ },
+ {
+  "outcome": "Intermediate Outcome 3: Enhanced Skill Development of Burn Survivors",
+  "output": "Output 3.1: Talent Development and Creative Expression Programs Implemented",
+  "code": "OP3.1.2",
+  "indicator": "Number of talent development programs and creative expression workshops conducted for burn survivors",
+  "category": "ER6: Skills Development",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Distinct programs/workshops in ER6 (course name without session number)",
+  "indicator_ar": "عدد برامج تنمية المواهب وورش التعبير الإبداعي المنفَّذة للناجين",
+  "output_ar": "الناتج 3.1 · تنفيذ برامج تنمية المواهب والتعبير الإبداعي"
+ },
+ {
+  "outcome": "Intermediate Outcome 3: Enhanced Skill Development of Burn Survivors",
+  "output": "Output 3.1: Talent Development and Creative Expression Programs Implemented",
+  "code": "OP3.1.3",
+  "indicator": "Average satisfaction rating of burn survivors participating in talent development and creative expression programs  (proposed)",
+  "category": "ER6: Skills Development",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا الناجين المشاركين في برامج تنمية المواهب والتعبير الإبداعي (مقترح)",
+  "output_ar": "الناتج 3.1 · تنفيذ برامج تنمية المواهب والتعبير الإبداعي"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O4.1",
+  "indicator": "Percentage of burn survivors demonstrating improved employability skills (pre/post assessment)  (proposed)",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الناجين الذين أظهروا تحسّنًا في مهارات القابلية للتوظيف (تقييم قبلي/بعدي) (مقترح)",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O4.2",
+  "indicator": "Percentage of burn survivors establishing their own income-generating activities",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الناجين الذين أسّسوا أنشطة مُدرّة للدخل",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O4.3",
+  "indicator": "Average monthly income of burn survivors engaged in income-generating activities",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط الدخل الشهري للناجين العاملين في أنشطة مُدرّة للدخل",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O4.4",
+  "indicator": "Percentage increase in burn survivors’ knowledge of employability skills",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الزيادة في معرفة الناجين بمهارات القابلية للتوظيف",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O4.5",
+  "indicator": "Percentage increase in burn survivors’ proficiency levels in vocational skills",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الزيادة في مستوى إتقان الناجين للمهارات المهنية",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Outcome-level indicators",
+  "code": "O4.6",
+  "indicator": "Percentage of burn survivors demonstrating improved computer literacy and technological skills (pre/post assessment)  (proposed)",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "نسبة الناجين الذين أظهروا تحسّنًا في مهارات الحاسب والمعرفة التقنية (تقييم قبلي/بعدي) (مقترح)",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.1: Enhanced Employability Skills of Burn Survivors",
+  "code": "OP4.1.1",
+  "indicator": "Number of burn survivors completing employability skills training programs",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived (proxy)",
+  "how": "Unique participants in Career Readiness Camps, Employability skills training, Other Professional trainings (completion is not recorded, so this is participation)",
+  "indicator_ar": "عدد الناجين الذين أتمّوا برامج تدريب مهارات القابلية للتوظيف",
+  "output_ar": "الناتج 4.1 · تحسين مهارات القابلية للتوظيف لدى الناجين"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.1: Enhanced Employability Skills of Burn Survivors",
+  "code": "OP4.1.2",
+  "indicator": "Number of burn survivors participating in vocational training programs",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors under Vocational Training",
+  "indicator_ar": "عدد الناجين المشاركين في برامج التدريب المهني",
+  "output_ar": "الناتج 4.1 · تحسين مهارات القابلية للتوظيف لدى الناجين"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.1: Enhanced Employability Skills of Burn Survivors",
+  "code": "OP4.1.3",
+  "indicator": "Number of burn survivors completing computer literacy training",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived (proxy)",
+  "how": "Unique participants under Digital Literacy (completion is not recorded). The coding course is now coded under ER4,5 so it is not counted here",
+  "indicator_ar": "عدد الناجين الذين أتمّوا تدريب محو الأمية الرقمية",
+  "output_ar": "الناتج 4.1 · تحسين مهارات القابلية للتوظيف لدى الناجين"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.1: Enhanced Employability Skills of Burn Survivors",
+  "code": "OP4.1.4",
+  "indicator": "Average satisfaction rating of burn survivor participants in employability, computer literacy and vocational training",
+  "category": "ER7: Economic Empowerment",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا الناجين المشاركين في تدريبات القابلية للتوظيف ومحو الأمية الرقمية والتدريب المهني",
+  "output_ar": "الناتج 4.1 · تحسين مهارات القابلية للتوظيف لدى الناجين"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.2: Job Placement Opportunities Provided",
+  "code": "OP4.2.1",
+  "indicator": "Number of burn survivors successfully placed in employment opportunities",
+  "category": "ER8: Job Placement",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors under Job Placement",
+  "indicator_ar": "عدد الناجين الذين تم توظيفهم بنجاح في فرص عمل",
+  "output_ar": "الناتج 4.2 · توفير فرص توظيف"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.2: Job Placement Opportunities Provided",
+  "code": "OP4.2.2",
+  "indicator": "Number of burn survivors who attended job interviews",
+  "category": "ER8: Job Placement",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors under Job interviews",
+  "indicator_ar": "عدد الناجين الذين حضروا مقابلات عمل",
+  "output_ar": "الناتج 4.2 · توفير فرص توظيف"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.2: Job Placement Opportunities Provided",
+  "code": "OP4.2.3",
+  "indicator": "Average satisfaction rating of burn survivor participants in the job placement process and job opportunities offered",
+  "category": "ER8: Job Placement",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا الناجين المشاركين عن عملية التوظيف وفرص العمل المتاحة",
+  "output_ar": "الناتج 4.2 · توفير فرص توظيف"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.3: Entrepreneurship Training and Support Provided",
+  "code": "OP4.3.1",
+  "indicator": "Number of burn survivors participating in entrepreneurship programs",
+  "category": "ER9: Entrepreneurship Training",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors under Entrepreneurship Training",
+  "indicator_ar": "عدد الناجين المشاركين في برامج ريادة الأعمال",
+  "output_ar": "الناتج 4.3 · تقديم تدريب ودعم في ريادة الأعمال"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.3: Entrepreneurship Training and Support Provided",
+  "code": "OP4.3.2",
+  "indicator": "Number of burn survivors completing entrepreneurship training programs",
+  "category": "ER9: Entrepreneurship Training",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Completion is not recorded in the data. Enter completers",
+  "indicator_ar": "عدد الناجين الذين أتمّوا برامج تدريب ريادة الأعمال",
+  "output_ar": "الناتج 4.3 · تقديم تدريب ودعم في ريادة الأعمال"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.3: Entrepreneurship Training and Support Provided",
+  "code": "OP4.3.3",
+  "indicator": "Number of burn survivors submitting business plans",
+  "category": "ER9: Entrepreneurship Training",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Derived",
+  "how": "Unique survivors under Business plan submission",
+  "indicator_ar": "عدد الناجين الذين قدّموا خطط أعمال",
+  "output_ar": "الناتج 4.3 · تقديم تدريب ودعم في ريادة الأعمال"
+ },
+ {
+  "outcome": "Intermediate Outcome 4: Economic Empowerment of Burn Survivors",
+  "output": "Output 4.3: Entrepreneurship Training and Support Provided",
+  "code": "OP4.3.4",
+  "indicator": "Average satisfaction rating of burn survivors attending entrepreneurship training programs",
+  "category": "ER9: Entrepreneurship Training",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا الناجين عن برامج تدريب ريادة الأعمال",
+  "output_ar": "الناتج 4.3 · تقديم تدريب ودعم في ريادة الأعمال"
+ },
+ {
+  "outcome": "Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured",
+  "output": "Outcome-level indicators",
+  "code": "O5.1",
+  "indicator": "Documented financial sustainability plan adopted, outlining diversified funding sources and revenue-generation strategies (Yes/No)  (proposed)",
+  "category": "Other",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "خطة استدامة مالية موثّقة ومعتمدة تحدّد مصادر تمويل متنوعة واستراتيجيات لتوليد الإيرادات (نعم/لا) (مقترح)",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured",
+  "output": "Outcome-level indicators",
+  "code": "O5.2",
+  "indicator": "Average satisfaction rating from users highlighting the usefulness of the platform in accessing information and resources",
+  "category": "Other",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا المستخدمين عن فائدة المنصة في الوصول إلى المعلومات والموارد",
+  "output_ar": "مؤشرات على مستوى النتيجة"
+ },
+ {
+  "outcome": "Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured",
+  "output": "Output 5.1: Sustainable Funding Model Designed",
+  "code": "OP5.1.1",
+  "indicator": "Number of partnerships and collaborations formed with relevant organizations and stakeholders for long-term project sustainability",
+  "category": "Other",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد الشراكات والتعاونات المُبرمة مع المنظمات وأصحاب المصلحة لاستدامة المشروع على المدى الطويل",
+  "output_ar": "الناتج 5.1 · تصميم نموذج تمويل مستدام"
+ },
+ {
+  "outcome": "Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured",
+  "output": "Output 5.2: Digital Knowledge-Sharing Platform Developed",
+  "code": "OP5.2.1",
+  "indicator": "Number of registered users on the digital platform, including burn survivors, healthcare professionals, NGOs, and training consultants",
+  "category": "Other",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد المستخدمين المسجّلين على المنصة الرقمية، من الناجين والعاملين في الرعاية الصحية والجمعيات الأهلية والاستشاريين التدريبيين",
+  "output_ar": "الناتج 5.2 · تطوير منصة رقمية لتبادل المعرفة"
+ },
+ {
+  "outcome": "Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured",
+  "output": "Output 5.2: Digital Knowledge-Sharing Platform Developed",
+  "code": "OP5.2.2",
+  "indicator": "Number of publications shared with the wider audience",
+  "category": "Other",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد المنشورات التي تمت مشاركتها مع الجمهور",
+  "output_ar": "الناتج 5.2 · تطوير منصة رقمية لتبادل المعرفة"
+ },
+ {
+  "outcome": "Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured",
+  "output": "Output 5.2: Digital Knowledge-Sharing Platform Developed",
+  "code": "OP5.2.3",
+  "indicator": "Average satisfaction rating of registered users of the digital knowledge-sharing platform  (proposed)",
+  "category": "Other",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "متوسط تقييم رضا المستخدمين المسجّلين على منصة تبادل المعرفة الرقمية (مقترح)",
+  "output_ar": "الناتج 5.2 · تطوير منصة رقمية لتبادل المعرفة"
+ },
+ {
+  "outcome": "Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured",
+  "output": "Output 5.3: Strategic Partnerships Established",
+  "code": "OP5.3.1",
+  "indicator": "Number of partnerships established with relevant organizations, institutions, and stakeholders",
+  "category": "Other",
+  "baseline": "TBC",
+  "target": "TBC",
+  "basis": "Manual",
+  "how": "Cannot be derived from the activities data (survey, assessment, income, platform or partnership record). Enter the value",
+  "indicator_ar": "عدد الشراكات المُبرمة مع المنظمات والمؤسسات وأصحاب المصلحة",
+  "output_ar": "الناتج 5.3 · إبرام شراكات استراتيجية"
+ }
+];</script>
+<script>
+(function(){
+/* Unlock gate: the app only starts after the encrypted payload is decrypted with the passphrase. */
+(function () {
+  const $ = s => document.querySelector(s);
+  const enc = new TextEncoder();
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const SK = 'drosos.key';
+
+  async function deriveKey(pass, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+
+  let payloadCache = null;
+  async function payload() {
+    if (!payloadCache) {
+      const r = await fetch('data.enc.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error('payload ' + r.status);
+      payloadCache = await r.json();
+    }
+    return payloadCache;
+  }
+
+  async function unlock(pass) {
+    const p = await payload();
+    const key = await deriveKey(pass, b64(p.salt), p.iter);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(p.iv) }, key, b64(p.ct));
+    const data = JSON.parse(new TextDecoder().decode(plain));
+    window.__PAYLOAD__ = data;
+    try { sessionStorage.setItem(SK, pass); } catch (e) {}
+    document.body.classList.remove('locked');
+    $('#gate').remove();
+    window.__startApp();
+  }
+
+  function fail(msg) {
+    const el = $('#gateErr');
+    if (el) el.textContent = msg;
+    const b = $('#gateGo');
+    if (b) { b.disabled = false; b.textContent = 'دخول'; }
+  }
+
+  async function attempt(pass) {
+    const b = $('#gateGo');
+    if (b) { b.disabled = true; b.textContent = 'جارٍ الفتح…'; }
+    try { await unlock(pass); }
+    catch (e) { fail('المفتاح غير صحيح. جرّب مرة أخرى.'); }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const go = $('#gateGo'), inp = $('#gateKey');
+    if (go) go.onclick = () => attempt(inp.value.trim());
+    if (inp) {
+      inp.onkeydown = e => { if (e.key === 'Enter') attempt(inp.value.trim()); };
+      inp.focus();
+    }
+    let saved = null;
+    try { saved = sessionStorage.getItem(SK); } catch (e) {}
+    if (saved) attempt(saved);            /* same tab, already unlocked once */
+  });
+})();
+
+})();
+</script>
+<script>
+(function(){
+/* =========================================================================
+   Drosos / Ahl Masr — project monitoring app (shell v1)
+   Data: data.json exported from the "Data of Activites" tab
+   ========================================================================= */
+
+const CONFIG = {
+  /* One-line switch: which classification column the app reads.
+     'original'  -> column L / M  (what the team types)
+     'suggested' -> column AA / AB (the proposed reclassification) */
+  CATEGORY_SOURCE: 'original',
+
+  /* Do accompanying family members count in people numbers?
+     false = survivors only (recommended) */
+  COUNT_COMPANIONS: true,
+
+  DATA_URL: 'data.json'
+};
+
+/* ---------- field indices (see meta.fields) ---------- */
+const F = { KEY:0, PID:1, GENDER:2, AGE:3, BAND:4, CAT:5, TYPE:6, ACT:7, SESSION:8,
+            LOC:9, PLACE:10, GOV:11, DATE:12, SOURCE:13, ONLINE:14, CAT_S:15, TYPE_S:16 };
+
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const AR_DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+const CAT_COLORS = {
+  'ER1: Psychosocial Support': '#F37668',
+  'ER4,5: Social Adaptability': '#408D87',
+  'ER6: Skills Development': '#8EC5D5',
+  'ER7: Economic Empowerment': '#EBA45C',
+  'ER8: Job Placement': '#B4423C',
+  'ER9: Entrepreneurship Training': '#C24F48',
+  'Other': '#9AA6A8'
+};
+const CAT_SHORT = {
+  'ER1: Psychosocial Support': 'الدعم النفسي',
+  'ER4,5: Social Adaptability': 'التكيّف الاجتماعي',
+  'ER6: Skills Development': 'تنمية المهارات',
+  'ER7: Economic Empowerment': 'التمكين الاقتصادي',
+  'ER8: Job Placement': 'التوظيف',
+  'ER9: Entrepreneurship Training': 'ريادة الأعمال',
+  'Other': 'أخرى'
+};
+const COMPANION_BAND = 'Accompanying person';
+const TYPE_AR = {
+  'One-to-One':'جلسات فردية',
+  'Group therapy':'جلسات جماعية',
+  'Assessment':'تقييم',
+  'Expressive Art':'فن تعبيري',
+  'Performing Arts':'فنون أدائية',
+  'Events':'فعاليات',
+  'Trips':'رحلات',
+  'Camps':'معسكرات',
+  'Career Readiness Camps':'معسكرات تأهيل مهني',
+  'Sports Training':'تدريب رياضي',
+  'Develop and distribute awareness materials':'مواد توعوية',
+  'Vocational Training':'تدريب مهني',
+  'Monthly support group':'مجموعة دعم شهرية',
+  'Volunteer':'تطوع',
+  'Social Reintegration Activity':'نشاط إدماج اجتماعي',
+  'Peer-to-Peer Mentorship':'إرشاد أقران',
+  'Social gathering':'لقاء اجتماعي',
+  'Organize corporate inclusion programs':'برامج دمج بالشركات',
+  'Conduct awareness sessions in schools and universities':'جلسات توعية بالمدارس والجامعات',
+  'Monthly resilience workshops':'ورش مرونة نفسية شهرية',
+  'Digital Literacy':'محو الأمية الرقمية',
+  'Job Placement':'التوظيف',
+  'Job interviews':'مقابلات العمل',
+  'Entrepreneurship Training':'تدريب ريادة الأعمال',
+  'Business plan submission':'تقديم خطط الأعمال',
+  'Employability skills training':'تدريب مهارات التوظيف',
+  'Other Professional trainings':'تدريبات مهنية أخرى',
+  'Recreational and cultural activities':'أنشطة ترفيهية وثقافية',
+  'Other':'أخرى'
+};
+const typeLabel = t => TYPE_AR[t] || t || 'غير محدد';
+const GOV_AR = {
+  'Cairo':'القاهرة','Giza':'الجيزة','Alexandria':'الإسكندرية','Qalyubia':'القليوبية','Dakahlia':'الدقهلية',
+  'Sharqia':'الشرقية','Gharbia':'الغربية','Monufia':'المنوفية','Menoufia':'المنوفية','Beheira':'البحيرة',
+  'Kafr El Sheikh':'كفر الشيخ','Damietta':'دمياط','Port Said':'بورسعيد','Ismailia':'الإسماعيلية','Suez':'السويس',
+  'North Sinai':'شمال سيناء','South Sinai':'جنوب سيناء','Fayoum':'الفيوم','Beni Suef':'بني سويف','Minya':'المنيا',
+  'Asyut':'أسيوط','Sohag':'سوهاج','Qena':'قنا','Luxor':'الأقصر','Aswan':'أسوان','Red Sea':'البحر الأحمر',
+  'New Valley':'الوادي الجديد','Matrouh':'مطروح'
+};
+const govLabel = g => GOV_AR[g] || g;
+
+/* ---------- state ---------- */
+const state = {
+  view: 'dash',
+  period: 'month',
+  anchor: new Date(2026, 10, 1),      // set from data on load
+  custom: { from: null, to: null },
+  report: 'month',
+  reportLang: 'ar',
+  indOutcome: 'all',
+  indBasis: 'all',
+  filters: { cat:new Set(), type:new Set(), gov:new Set(), gender:new Set(), band:new Set(), loc:new Set(), online:new Set() }
+};
+
+let DATA = { meta:{}, rows:[] };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const n = v => (v==null||v==='') ? 0 : Number(v);
+const fmt = v => n(v).toLocaleString('en-US');
+const pct = (a,b) => b ? Math.round(1000*a/b)/10 : 0;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseISO = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const catOf = r => CONFIG.CATEGORY_SOURCE==='original' ? r[F.CAT] : r[F.CAT_S];
+const typeOf = r => CONFIG.CATEGORY_SOURCE==='original' ? r[F.TYPE] : r[F.TYPE_S];
+const isCompanion = r => r[F.BAND]===COMPANION_BAND;
+const catName = c => CAT_SHORT[c] || c || 'بدون فئة';
+const catColor = c => CAT_COLORS[c] || '#9AA6A8';
+
+/* ---------- periods ---------- */
+function weekStart(d){ const off=(d.getDay()+1)%7; const x=new Date(d); x.setDate(d.getDate()-off); return x; }
+function periodBounds(type, anchor, custom){
+  let from, to;
+  if(type==='day'){ from=new Date(anchor); to=new Date(anchor); }
+  else if(type==='week'){ from=weekStart(anchor); to=new Date(from); to.setDate(from.getDate()+6); }
+  else if(type==='month'){ from=new Date(anchor.getFullYear(),anchor.getMonth(),1); to=new Date(anchor.getFullYear(),anchor.getMonth()+1,0); }
+  else if(type==='quarter'){ const q=Math.floor(anchor.getMonth()/3); from=new Date(anchor.getFullYear(),q*3,1); to=new Date(anchor.getFullYear(),q*3+3,0); }
+  else if(type==='half'){ const h=anchor.getMonth()<6?0:1; from=new Date(anchor.getFullYear(),h*6,1); to=new Date(anchor.getFullYear(),h*6+6,0); }
+  else if(type==='year'){ from=new Date(anchor.getFullYear(),0,1); to=new Date(anchor.getFullYear(),11,31); }
+  else { from = custom.from||new Date(anchor); to = custom.to||new Date(anchor); }
+  return {from,to};
+}
+function periodLabel(type, from, to){
+  if(type==='day') return `${from.getDate()} ${AR_MONTHS[from.getMonth()]} ${from.getFullYear()}`;
+  if(type==='week') return `${from.getDate()} ${AR_MONTHS[from.getMonth()]} – ${to.getDate()} ${AR_MONTHS[to.getMonth()]}`;
+  if(type==='month') return `${AR_MONTHS[from.getMonth()]} ${from.getFullYear()}`;
+  if(type==='quarter') return `الربع ${Math.floor(from.getMonth()/3)+1} · ${from.getFullYear()}`;
+  if(type==='half') return `${from.getMonth()<6?'النصف الأول':'النصف الثاني'} · ${from.getFullYear()}`;
+  if(type==='year') return `سنة ${from.getFullYear()}`;
+  return `${from.getDate()} ${AR_MONTHS[from.getMonth()]} – ${to.getDate()} ${AR_MONTHS[to.getMonth()]} ${to.getFullYear()}`;
+}
+function shiftAnchor(type, anchor, dir){
+  const d = new Date(anchor);
+  if(type==='day') d.setDate(d.getDate()+dir);
+  else if(type==='week') d.setDate(d.getDate()+7*dir);
+  else if(type==='month') d.setMonth(d.getMonth()+dir);
+  else if(type==='quarter') d.setMonth(d.getMonth()+3*dir);
+  else if(type==='half') d.setMonth(d.getMonth()+6*dir);
+  else if(type==='year') d.setFullYear(d.getFullYear()+dir);
+  return d;
+}
+
+/* ---------- filtering ---------- */
+function rowMatchesFilters(r){
+  const f=state.filters;
+  if(f.cat.size && !f.cat.has(catOf(r))) return false;
+  if(f.type.size && !f.type.has(typeOf(r))) return false;
+  if(f.gov.size && !f.gov.has(r[F.GOV])) return false;
+  if(f.gender.size && !f.gender.has(r[F.GENDER])) return false;
+  if(f.band.size && !f.band.has(r[F.BAND])) return false;
+  if(f.loc.size && !f.loc.has(r[F.LOC])) return false;
+  if(f.online.size && !f.online.has(r[F.ONLINE]||'—')) return false;
+  return true;
+}
+function rowsIn(from,to){
+  const a=iso(from), b=iso(to);
+  return DATA.rows.filter(r=> r[F.DATE]>=a && r[F.DATE]<=b && rowMatchesFilters(r));
+}
+function rowsUpTo(to){
+  const b=iso(to);
+  return DATA.rows.filter(r=> r[F.DATE]<=b && rowMatchesFilters(r));
+}
+function peopleSplit(rows){
+  const surv=new Set(), comp=new Set();
+  for(const r of rows){ const k=r[F.KEY]; if(!k) continue; (isCompanion(r)?comp:surv).add(k); }
+  const all=new Set([...surv,...comp]);
+  return {survivors:surv.size, companions:comp.size, total:all.size};
+}
+function people(rows){
+  const seen=new Set();
+  for(const r of rows){
+    if(!CONFIG.COUNT_COMPANIONS && isCompanion(r)) continue;
+    const k=r[F.KEY]; if(k) seen.add(k);
+  }
+  return seen.size;
+}
+function prevBounds(){
+  const {from,to}=periodBounds(state.period, state.anchor, state.custom);
+  if(state.period==='custom'){
+    const days=Math.round((to-from)/86400000)+1;
+    const pTo=new Date(from); pTo.setDate(from.getDate()-1);
+    const pFrom=new Date(pTo); pFrom.setDate(pTo.getDate()-days+1);
+    return {from:pFrom,to:pTo};
+  }
+  const pAnchor=shiftAnchor(state.period, from, -1);
+  return periodBounds(state.period, pAnchor, state.custom);
+}
+
+/* ---------- small view helpers ---------- */
+function deltaHTML(cur, prev){
+  if(!prev) return `<span class="delta flat">—</span>`;
+  const d=Math.round(1000*(cur-prev)/prev)/10;
+  if(!isFinite(d)) return `<span class="delta flat">—</span>`;
+  const cls = d>0?'up':(d<0?'down':'flat');
+  const arrow = d>0?'▲':(d<0?'▼':'•');
+  return `<span class="delta ${cls}">${arrow} ${Math.abs(d)}% عن السابق</span>`;
+}
+function peopleNote(){
+  return CONFIG.COUNT_COMPANIONS ? 'مع احتساب المرافقين' : 'بدون المرافقين';
+}
+
+/* ---------- SVG charts ---------- */
+function vBarChart(el, items, opt={}){
+  const rotate = items.length>8;
+  const W=340, H=(opt.height||150)+(rotate?14:0), padB=rotate?34:26, padT=16, padS=12;
+  const max=Math.max(1,...items.map(i=>i.value));
+  const bw=(W-padS*2)/items.length;
+  const bars=items.map((it,i)=>{
+    const h=Math.round((H-padB-padT)*(it.value/max));
+    const x=padS+i*bw+bw*0.18, w=bw*0.64, y=H-padB-h;
+    const showLabel = items.length<=12 || i%Math.ceil(items.length/8)===0;
+    const showVal = items.length<=16 && it.value>0;
+    return `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${Math.max(h,it.value?2:0)}" rx="4" fill="${it.color||'#408D87'}"/>
+      ${showVal?`<text class="barval" x="${(x+w/2).toFixed(1)}" y="${y-5}" text-anchor="middle">${fmt(it.value)}</text>`:''}
+      ${showLabel?(rotate
+        ? `<text class="axis" x="${(x+w/2).toFixed(1)}" y="${H-padB+10}" text-anchor="end" transform="rotate(-38 ${(x+w/2).toFixed(1)} ${H-padB+10})">${it.label}</text>`
+        : `<text class="axis" x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${it.label}</text>`):''}`;
+  }).join('');
+  const grid=[0.25,0.5,0.75,1].map(f=>`<line class="gridline" x1="${padS}" x2="${W-padS}" y1="${H-padB-(H-padB-padT)*f}" y2="${H-padB-(H-padB-padT)*f}"/>`).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" direction="ltr">${grid}${bars}</svg>`;
+}
+function hBarChart(el, items, opt={}){
+  const W=340, rowH=26, padT=4;
+  const max=Math.max(1,...items.map(i=>i.value));
+  const H=padT+items.length*rowH+4;
+  const labelW=112, valW=44;
+  const body=items.map((it,i)=>{
+    const y=padT+i*rowH;
+    const w=Math.round((W-labelW-valW-10)*(it.value/max));
+    return `<text class="axis" x="${W-2}" y="${y+13}" text-anchor="end">${it.label}</text>
+      <rect x="${W-labelW-w}" y="${y+4}" width="${Math.max(w,2)}" height="14" rx="7" fill="${it.color||'#408D87'}"/>
+      <text class="barval" x="${W-labelW-w-6}" y="${y+15}" text-anchor="end">${fmt(it.value)}</text>`;
+  }).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" direction="ltr">${body}</svg>`;
+}
+function donutChart(el, legendEl, items){
+  const S=132, R=58, r=38, cx=S/2, cy=S/2;
+  const rawTotal=items.reduce((a,b)=>a+b.value,0);
+  const total=rawTotal||1;
+  let a0=-Math.PI/2, paths='';
+  for(const it of items){
+    const a1=a0+(it.value/total)*Math.PI*2;
+    const large=(a1-a0)>Math.PI?1:0;
+    const x0=cx+R*Math.cos(a0), y0=cy+R*Math.sin(a0), x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1);
+    const x2=cx+r*Math.cos(a1), y2=cy+r*Math.sin(a1), x3=cx+r*Math.cos(a0), y3=cy+r*Math.sin(a0);
+    if(it.value>0) paths+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r} ${r} 0 ${large} 0 ${x3.toFixed(1)} ${y3.toFixed(1)} Z" fill="${it.color}"/>`;
+    a0=a1;
+  }
+  const track=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="#F0EEEA" stroke-width="${R-r}"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${S} ${S}" role="img" direction="ltr">${track}${paths}
+    <text class="center" x="${cx}" y="${cy+2}" text-anchor="middle">${fmt(rawTotal)}</text>
+    <text class="centersub" x="${cx}" y="${cy+16}" text-anchor="middle">${rawTotal?'سجل':'لا بيانات'}</text></svg>`;
+  legendEl.innerHTML=items.map(it=>`<div class="legrow"><span class="dot" style="background:${it.color}"></span>
+    <span class="nm">${it.label}</span><span class="vl">${fmt(it.value)}</span><span class="pc">${pct(it.value,total)}%</span></div>`).join('');
+}
+
+/* ---------- dashboard ---------- */
+function renderPeriodBar(){
+  $$('#periodSeg button').forEach(b=>b.classList.toggle('on', b.dataset.p===state.period));
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  $('#periodLabel').textContent=periodLabel(state.period,from,to);
+  const days=Math.round((to-from)/86400000)+1;
+  const inRange=rowsIn(from,to).length;
+  $('#periodSub').textContent=`${days} يومًا · ${fmt(inRange)} سجل حضور`;
+  $('#customRange').classList.toggle('hidden', state.period!=='custom');
+  if(state.period==='custom'){
+    $('#fromD').value=iso(from); $('#toD').value=iso(to);
+  }
+  const next=shiftAnchor(state.period,state.anchor,1);
+  const nextFrom=periodBounds(state.period,next,state.custom).from;
+  $('#nextP').disabled = state.period!=='custom' && nextFrom>new Date(2026,11,12);
+}
+function renderKpis(){
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  const cur=rowsIn(from,to), pb=prevBounds(), prev=rowsIn(pb.from,pb.to);
+  const curPeople=people(cur), prevPeople=people(prev);
+  const curActs=new Set(cur.map(r=>r[F.ACT])).size, prevActs=new Set(prev.map(r=>r[F.ACT])).size;
+  const curDays=new Set(cur.map(r=>r[F.DATE])).size, prevDays=new Set(prev.map(r=>r[F.DATE])).size;
+  const sp=peopleSplit(cur), spPrev=peopleSplit(prev);
+  const cards=[
+    {c:'c1',lbl:'سجلات الحضور',val:cur.length,sub:'صفوف مسجّلة في الفترة',d:deltaHTML(cur.length,prev.length)},
+    {c:'c2',lbl:'مستفيدون فريدون',val:sp.total,sub:`منهم ${fmt(sp.companions)} مرافق · ${fmt(sp.survivors)} ناجٍ`,d:deltaHTML(sp.total,spPrev.total)},
+    {c:'c3',lbl:'أنشطة منفّذة',val:curActs,sub:'أسماء أنشطة مختلفة',d:deltaHTML(curActs,prevActs)},
+    {c:'c4',lbl:'أيام نشاط',val:curDays,sub:'أيام فيها إدخال واحد على الأقل',d:deltaHTML(curDays,prevDays)}
+  ];
+  $('#kpis').innerHTML=cards.map(k=>`<div class="kpi ${k.c}"><div class="lbl">${k.lbl}</div>
+    <div class="val">${fmt(k.val)}</div><div class="sub">${k.sub}</div>${k.d}</div>`).join('');
+  const noticeEl=$('#emptyNotice');
+  if(noticeEl){
+    const show = !cur.length;
+    noticeEl.classList.toggle('hidden', !show);
+    if(show){
+      const last=parseISO(DATA.meta.date_max);
+      noticeEl.innerHTML=`<div class="card notice"><h3>لا توجد بيانات في هذه الفترة</h3>
+        <p class="muted">آخر إدخال في الشيت: ${last.getDate()} ${AR_MONTHS[last.getMonth()]} ${last.getFullYear()}.</p>
+        <button class="fbtn" id="jumpLast">اذهب إلى ${AR_MONTHS[last.getMonth()]} ${last.getFullYear()}</button></div>`;
+      const btn=$('#jumpLast');
+      if(btn) btn.onclick=()=>{ state.anchor=new Date(last.getFullYear(),last.getMonth(),1); state.period='month'; renderAll(); };
+    }
+  }
+}
+function renderTrend(){
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  const rows=rowsIn(from,to);
+  const span=Math.round((to-from)/86400000)+1;
+  let mode = span<=31 ? 'day' : (span<=140 ? 'week' : 'month');
+  const buckets=new Map();
+  const keyOf=d=>{
+    if(mode==='day') return iso(d);
+    if(mode==='week') return iso(weekStart(d));
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  };
+  for(const r of rows){ const d=parseISO(r[F.DATE]); const k=keyOf(d); buckets.set(k,(buckets.get(k)||0)+1); }
+  /* fill gaps */
+  const items=[];
+  if(mode==='day'){
+    for(let d=new Date(from); d<=to; d.setDate(d.getDate()+1)){
+      items.push({label:String(d.getDate()), value:buckets.get(iso(d))||0});
+    }
+  } else if(mode==='week'){
+    for(let d=weekStart(from); d<=to; d.setDate(d.getDate()+7)){
+      items.push({label:`${d.getDate()}/${d.getMonth()+1}`, value:buckets.get(iso(d))||0});
+    }
+  } else {
+    for(let d=new Date(from.getFullYear(),from.getMonth(),1); d<=to; d.setMonth(d.getMonth()+1)){
+      const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      items.push({label:AR_MONTHS[d.getMonth()].slice(0,4), value:buckets.get(k)||0});
+    }
+  }
+  const peak=Math.max(0,...items.map(i=>i.value));
+  $('#trendHint').textContent = (mode==='day'?'يومي':(mode==='week'?'أسبوعي':'شهري'))+(peak?` · أعلى قيمة ${fmt(peak)}`:'');
+  vBarChart($('#trendChart'), items.map(i=>({...i,color:'#408D87'})));
+}
+function renderCategory(){
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  const rows=rowsIn(from,to);
+  const m=new Map();
+  for(const r of rows){ const c=catOf(r); m.set(c,(m.get(c)||0)+1); }
+  const items=[...m.entries()].sort((a,b)=>b[1]-a[1]).map(([c,v])=>({label:catName(c), value:v, color:catColor(c)}));
+  donutChart($('#catDonut'), $('#catLegend'), items);
+}
+function renderTargets(){
+  const {to}=periodBounds(state.period,state.anchor,state.custom);
+  const rows=rowsUpTo(to);
+  const targets = DATA.meta.targets || {};
+  const byCat=new Map();
+  for(const r of rows){
+    const k=r[F.KEY]; if(!k) continue;
+    const c=catOf(r); if(!byCat.has(c)) byCat.set(c,{s:new Set(),c:new Set()});
+    (isCompanion(r)?byCat.get(c).c:byCat.get(c).s).add(k);
+  }
+  const order=Object.keys(targets).filter(k=>!k.startsWith('_'));
+  const items=order.map(c=>{
+    const e=byCat.get(c)||{s:new Set(),c:new Set()};
+    return {label:catName(c), surv:e.s.size, comp:e.c.size, got:new Set([...e.s,...e.c]).size, tgt:n(targets[c]), color:catColor(c)};
+  });
+  const W=340, rowH=44, H=items.length*rowH+6;
+  const labelW=84, valW=104;
+  const body=items.map((it,i)=>{
+    const y=i*rowH+6;
+    const full=W-labelW-valW-8;
+    const w=Math.round(full*Math.min(1,it.got/(it.tgt||1)));
+    return `<text class="axis" x="${W-2}" y="${y+13}" text-anchor="end">${it.label}</text>
+      <rect x="${W-labelW-full}" y="${y+2}" width="${full}" height="12" rx="6" fill="#F0EEEA"/>
+      <rect x="${W-labelW-w}" y="${y+2}" width="${Math.max(w,2)}" height="12" rx="6" fill="${it.color}"/>
+      <text class="barval" x="${W-labelW-full-6}" y="${y+12}" text-anchor="end">${fmt(it.surv)}+${fmt(it.comp)} / ${fmt(it.tgt)}</text>`;
+  }).join('');
+  $('#targetBars').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" direction="ltr">${body}</svg>`;
+}
+function renderDemographics(){
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  let rows=rowsIn(from,to).filter(r=>!isCompanion(r));   // demographics are survivors only
+  const uniqBy = getter => {
+    const m=new Map();
+    for(const r of rows){ const k=r[F.KEY]; if(!k) continue; const v=getter(r); if(!m.has(v)) m.set(v,new Set()); m.get(v).add(k); }
+    return new Map([...m.entries()].map(([k,set])=>[k,set.size]));
+  };
+  const g=uniqBy(r=>r[F.GENDER]||'غير محدد');
+  const total=[...g.values()].reduce((a,b)=>a+b,0)||1;
+  const order=['Female','Male','غير محدد'];
+  const colors={'Female':'#F37668','Male':'#408D87','غير محدد':'#C9CFD0'};
+  const names={'Female':'إناث','Male':'ذكور','غير محدد':'غير محدد'};
+  let x=0, segs='';
+  for(const k of order){
+    const v=g.get(k)||0; if(!v) continue;
+    const w=(v/total)*340;
+    segs+=`<rect x="${x.toFixed(1)}" y="0" width="${Math.max(w-2,1).toFixed(1)}" height="16" rx="5" fill="${colors[k]}"/>
+      <text class="barval" x="${(x+w/2).toFixed(1)}" y="34" text-anchor="middle">${pct(v,total)}%</text>`;
+    x+=w;
+  }
+  const legend=order.filter(k=>g.get(k)).map(k=>`<div class="legrow"><span class="dot" style="background:${colors[k]}"></span><span class="nm">${names[k]}</span><span class="vl">${fmt(g.get(k))}</span></div>`).join('');
+  $('#genderBar').innerHTML=`<svg viewBox="0 0 340 42" role="img" direction="ltr">${segs}</svg><div class="legend" style="margin-top:6px">${legend}</div>`;
+  $('#demoHint').textContent = 'أشخاص فريدون · بدون المرافقين';
+
+  const bm=uniqBy(r=>r[F.BAND]||'غير محدد');
+  const bands=[['Children','أطفال'],['Youth','شباب'],['Adult','بالغون']];
+  const items=bands.map(([k,l])=>({label:l, value:bm.get(k)||0, color:'#8EC5D5'}));
+  vBarChart($('#ageBars'), items, {height:120});
+}
+function renderTypes(){
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  const rows=rowsIn(from,to);
+  const m=new Map();
+  for(const r of rows){ const t=typeOf(r)||'غير محدد'; m.set(t,(m.get(t)||0)+1); }
+  const items=[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8)
+    .map(([t,v])=>({label:typeLabel(t), value:v, color:'#EBA45C'}));
+  hBarChart($('#typeBars'), items);
+}
+function renderGovs(){
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  const rows=rowsIn(from,to);
+  const m=new Map();
+  for(const r of rows){ const g=r[F.GOV]||'غير محدد'; m.set(g,(m.get(g)||0)+1); }
+  const items=[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8)
+    .map(([g,v])=>({label:govLabel(g), value:v, color:'#408D87'}));
+  hBarChart($('#govBars'), items);
+}
+function renderHealth(){
+  const {from,to}=periodBounds(state.period,state.anchor,state.custom);
+  const rows=rowsIn(from,to);
+  const last=DATA.meta.date_max;
+  const lastD=parseISO(last);
+  const today=new Date(2026,11,12);
+  const gapDays=Math.round((today-lastD)/86400000);
+  const noCat=rows.filter(r=>!catOf(r)).length;
+  const noGender=rows.filter(r=>!['Female','Male'].includes(r[F.GENDER])).length;
+  const dupMap=new Map();
+  for(const r of rows){ const k=`${r[F.KEY]}|${r[F.DATE]}|${r[F.ACT]}`; dupMap.set(k,(dupMap.get(k)||0)+1); }
+  const dups=[...dupMap.values()].filter(v=>v>1).reduce((a,b)=>a+(b-1),0);
+  const lastPill = gapDays>14?'bad':(gapDays>7?'warn':'ok');
+  const rowsHtml=[
+    `<div class="hrow"><span class="pill ${lastPill}">آخر إدخال</span><span class="t">${lastD.getDate()} ${AR_MONTHS[lastD.getMonth()]} ${lastD.getFullYear()}</span><span class="v">قبل ${gapDays} يومًا</span></div>`,
+    `<div class="hrow"><span class="pill ${noCat?'warn':'ok'}">بدون فئة</span><span class="t">صفوف في الفترة</span><span class="v">${fmt(noCat)}</span></div>`,
+    `<div class="hrow"><span class="pill ${noGender?'warn':'ok'}">جنس غير محدد</span><span class="t">صفوف في الفترة</span><span class="v">${fmt(noGender)}</span></div>`,
+    `<div class="hrow"><span class="pill ${dups?'warn':'ok'}">تكرارات محتملة</span><span class="t">نفس المستفيد واليوم والنشاط</span><span class="v">${fmt(dups)}</span></div>`
+  ];
+  /* weekly gaps per category over the last 8 weeks */
+  const cats=[...new Set(DATA.rows.map(catOf))].filter(Boolean);
+  const weeks=[];
+  const wEnd=new Date(2026,11,12);
+  for(let i=0;i<8;i++){ const e=new Date(wEnd); e.setDate(e.getDate()-7*i); const s=new Date(e); s.setDate(e.getDate()-6); weeks.push({s,e}); }
+  const wd=watchdogModel();
+  const lastRows=wd.perCat.map(x=>{
+    const pill=x.gap===null?'bad':(x.gap>7?(x.gap>14?'bad':'warn'):'ok');
+    const d=x.last?parseISO(x.last):null;
+    return `<div class="hrow"><span class="pill ${pill}">${x.gap===null?'لا يوجد':x.gap+' يوم'}</span><span class="t">آخر إدخال · ${catName(x.cat)}</span><span class="v">${d?d.getDate()+' '+AR_MONTHS[d.getMonth()]:'—'}</span></div>`;
+  }).join('');
+  const gapRows=cats.map(c=>{
+    const miss=weeks.filter(w=>!DATA.rows.some(r=>catOf(r)===c && r[F.DATE]>=iso(w.s) && r[F.DATE]<=iso(w.e))).length;
+    const pill=miss===0?'ok':(miss<=2?'warn':'bad');
+    return `<div class="hrow"><span class="pill ${pill}">${miss===0?'منتظم':miss+' أسابيع'}</span><span class="t">${catName(c)}</span><span class="v">${miss} من 8 أسابيع بدون إدخال</span></div>`;
+  }).join('');
+  $('#healthHint').textContent='آخر 8 أسابيع';
+  $('#healthList').innerHTML=rowsHtml+`<div style="height:6px"></div>`+lastRows+`<div style="height:6px"></div>`+gapRows;
+}
+
+
+/* ---------- data-entry watchdog ---------- */
+function watchdogModel(){
+  const today=new Date(2026,11,12);
+  const lastAll=parseISO(DATA.meta.date_max);
+  const sheetGap=Math.round((today-lastAll)/86400000);
+  const cats=[...new Set(DATA.rows.map(catOf))].filter(Boolean);
+  const perCat=cats.map(c=>{
+    let last=null;
+    for(const r of DATA.rows){ if(catOf(r)!==c) continue; if(!last||r[F.DATE]>last) last=r[F.DATE]; }
+    const d=last?parseISO(last):null;
+    const gap=d?Math.round((today-d)/86400000):null;
+    return {cat:c,last, gap};
+  }).sort((a,b)=>(b.gap??9999)-(a.gap??9999));
+  const silent7=perCat.filter(x=>x.gap===null||x.gap>7);
+  return {today,lastAll,sheetGap,perCat,silent7};
+}
+function renderWatchdog(){
+  const el=$('#watchdog'); if(!el) return;
+  const m=watchdogModel();
+  if(!m.silent7.length){ el.classList.add('hidden'); el.innerHTML=''; return; }
+  const allStale = m.silent7.length===m.perCat.length;
+  const head = allStale
+    ? `لا توجد أي أنشطة مسجّلة منذ ${m.sheetGap} يومًا (آخر إدخال ${m.lastAll.getDate()} ${AR_MONTHS[m.lastAll.getMonth()]})`
+    : `لا توجد أنشطة هذا الأسبوع في: ${m.silent7.map(x=>catName(x.cat)).join('، ')}`;
+  const lines = m.silent7.map(x=>`• ${catName(x.cat)}: آخر إدخال ${x.last?`${parseISO(x.last).getDate()} ${AR_MONTHS[parseISO(x.last).getMonth()]}`:'لا يوجد'} (قبل ${x.gap??'—'} يومًا)`);
+  const text = `تنبيه إدخال البيانات — ${DATA.meta.tab}\n${head}\n${lines.join('\n')}`;
+  el.classList.remove('hidden');
+  el.innerHTML=`<div class="card wd">
+    <div class="wdhead"><span class="pill ${allStale?'bad':'warn'}">تنبيه</span><h3>متابعة الإدخال</h3></div>
+    <p class="wdtext">${head}</p>
+    <div class="wdlist">${lines.map(l=>`<div class="wdrow">${l.replace('• ','')}</div>`).join('')}</div>
+    <button class="fbtn ghost" id="copyWatch">نسخ التنبيه</button>
+  </div>`;
+  const b=$('#copyWatch'); if(b) b.onclick=async()=>{
+    try{ await navigator.clipboard.writeText(text); b.textContent='تم النسخ ✓'; setTimeout(()=>b.textContent='نسخ التنبيه',1600);}catch(e){ alert(text); }
+  };
+}
+
+/* ---------- filters UI ---------- */
+function distinctValues(getter){
+  const m=new Map();
+  for(const r of DATA.rows){ const v=getter(r)||'—'; m.set(v,(m.get(v)||0)+1); }
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]);
+}
+function renderFilterSheet(){
+  const groups=[
+    {k:'cat', t:'فئة المشروع', vals:distinctValues(catOf).map(([v,c])=>[v,catName(v)+' · '+c])},
+    {k:'type', t:'نوع النشاط', vals:distinctValues(typeOf).map(([v,c])=>[v,typeLabel(v)])},
+    {k:'gov', t:'المحافظة', vals:distinctValues(r=>r[F.GOV]).map(([v,c])=>[v,`${v} · ${c}`])},
+    {k:'gender', t:'الجنس', vals:[['Female','إناث'],['Male','ذكور'],['—','غير محدد']]},
+    {k:'band', t:'الفئة العمرية', vals:[['Children','أطفال'],['Youth','شباب'],['Adult','بالغون'],['Accompanying person','مرافقون']]},
+    {k:'loc', t:'مكان التنفيذ', vals:distinctValues(r=>r[F.LOC]).map(([v,c])=>[v,`${v} · ${c}`])},
+    {k:'online', t:'أونلاين / حضوري', vals:[['Online','أونلاين'],['—','حضوري']]}
+  ];
+  $('#filterBody').innerHTML=groups.map(g=>`
+    <div class="fgroup"><div class="ft">${g.t}</div><div class="fchips">
+      ${g.vals.map(([v,label])=>`<button class="fchip ${state.filters[g.k].has(v)?'on':''}" data-k="${g.k}" data-v="${v}">${label}</button>`).join('')}
+    </div></div>`).join('');
+  $$('#filterBody .fchip').forEach(b=>b.onclick=()=>{
+    const set=state.filters[b.dataset.k];
+    set.has(b.dataset.v)?set.delete(b.dataset.v):set.add(b.dataset.v);
+    renderFilterSheet(); renderAll();
+  });
+}
+function renderActiveChips(){
+  const f=state.filters;
+  const bits=[];
+  const labelFor=(k,v)=>{
+    if(k==='cat') return catName(v);
+    if(k==='type') return typeLabel(v);
+    if(k==='gender') return ({Female:'إناث',Male:'ذكور','—':'غير محدد'})[v]||v;
+    if(k==='band') return ({Children:'أطفال',Youth:'شباب',Adult:'بالغون','Accompanying person':'مرافقون'})[v]||v;
+    if(k==='online') return v==='Online'?'أونلاين':'حضوري';
+    return v;
+  };
+  const push=(k)=>[...f[k]].forEach(v=>bits.push(`<button class="achip" data-k="${k}" data-v="${v}">${labelFor(k,v)} <span aria-hidden="true">✕</span></button>`));
+  ['cat','type','gov','gender','band','loc','online'].forEach(push);
+  $('#activeChips').innerHTML=bits.join('');
+  $$('#activeChips .achip').forEach(b=>b.onclick=()=>{ state.filters[b.dataset.k].delete(b.dataset.v); renderFilterSheet(); renderAll(); });
+  const total=Object.values(f).reduce((a,s)=>a+s.size,0);
+  const badge=$('#filterCount'); badge.textContent=total; badge.classList.toggle('zero', total===0);
+}
+
+/* ---------- reports ---------- */
+function reportModel(){
+  const {from,to}=periodBounds(state.report,state.anchor,state.custom);
+  const rows=rowsIn(from,to);
+  const survivors=people(rows);
+  const acts=new Set(rows.map(r=>r[F.ACT])).size;
+  const days=new Set(rows.map(r=>r[F.DATE])).size;
+  const byCat=new Map(), byType=new Map(), byGov=new Map();
+  const bandSets=new Map(), genderSets=new Map();
+  for(const r of rows){
+    byCat.set(catOf(r),(byCat.get(catOf(r))||0)+1);
+    byType.set(typeOf(r),(byType.get(typeOf(r))||0)+1);
+    byGov.set(r[F.GOV]||'غير محدد',(byGov.get(r[F.GOV]||'غير محدد')||0)+1);
+    if(isCompanion(r)) continue;               // age/gender are survivors only, like the dashboard
+    const key=r[F.KEY]; if(!key) continue;
+    const b=r[F.BAND]||'غير محدد', g=r[F.GENDER]||'غير محدد';
+    if(!bandSets.has(b)) bandSets.set(b,new Set()); bandSets.get(b).add(key);
+    if(!genderSets.has(g)) genderSets.set(g,new Set()); genderSets.get(g).add(key);
+  }
+  const sortMap=m=>[...m.entries()].sort((a,b)=>b[1]-a[1]);
+  const toCounts=sets=>sortMap(new Map([...sets.entries()].map(([k,v])=>[k,v.size])));
+  const surv=new Set(rows.filter(r=>!isCompanion(r)).map(r=>r[F.KEY]).filter(Boolean)).size;
+  return {from,to,rows,survivors,surv,acts,days,byCat:sortMap(byCat),byType:sortMap(byType),byGov:sortMap(byGov),
+          byBand:toCounts(bandSets),byGender:toCounts(genderSets)};
+}
+
+const MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAT_EN = {
+  'ER1: Psychosocial Support':'ER1 · Psychosocial support',
+  'ER4,5: Social Adaptability':'ER4–5 · Social adaptability',
+  'ER6: Skills Development':'ER6 · Skills development',
+  'ER7: Economic Empowerment':'ER7 · Economic empowerment',
+  'ER8: Job Placement':'ER8 · Job placement',
+  'ER9: Entrepreneurship Training':'ER9 · Entrepreneurship training',
+  'Other':'Other'
+};
+const BAND_AR={'Children':'أطفال','Youth':'شباب','Adult':'بالغون','Accompanying person':'مرافقون','غير محدد':'غير محدد'};
+const BAND_EN={'Children':'Children','Youth':'Youth','Adult':'Adults','Accompanying person':'Accompanying family members','غير محدد':'Not recorded'};
+const GENDER_AR={'Female':'إناث','Male':'ذكور','غير محدد':'غير محدد'};
+const GENDER_EN={'Female':'Female','Male':'Male','غير محدد':'Not recorded'};
+
+function periodLabelEn(type, from, to){
+  const d=x=>`${x.getDate()} ${MONTHS_EN[x.getMonth()]}`;
+  if(type==='day') return `${d(from)} ${from.getFullYear()}`;
+  if(type==='week') return `${d(from)} – ${d(to)} ${to.getFullYear()}`;
+  if(type==='month') return `${MONTHS_EN[from.getMonth()]} ${from.getFullYear()}`;
+  if(type==='quarter') return `Q${Math.floor(from.getMonth()/3)+1} ${from.getFullYear()}`;
+  if(type==='half') return `${from.getMonth()<6?'H1':'H2'} ${from.getFullYear()}`;
+  if(type==='year') return `Year ${from.getFullYear()}`;
+  return `${d(from)} – ${d(to)} ${to.getFullYear()}`;
+}
+const reportLabel = (en,type,from,to) => en ? periodLabelEn(type,from,to) : periodLabel(type,from,to);
+
+function cmpRows(m, en){
+  const pb=prevBounds();
+  const prev=rowsIn(pb.from,pb.to);
+  const defs=[
+    [en?'Attendance records':'سجلات الحضور', m.rows.length, prev.length],
+    [en?'Unique beneficiaries':'مستفيدون فريدون', m.survivors, people(prev)],
+    [en?'Activities delivered':'أنشطة منفذة', m.acts, new Set(prev.map(r=>r[F.ACT])).size],
+    [en?'Activity days':'أيام نشاط', m.days, new Set(prev.map(r=>r[F.DATE])).size]
+  ];
+  return defs.map(([lbl,a,b])=>{
+    const d=b?Math.round(1000*(a-b)/b)/10:null;
+    const s=d===null?'—':`${d>0?'+':''}${d}%`;
+    return `<tr><td>${lbl}</td><td class="n">${fmt(a)}</td><td class="n">${fmt(b)}</td><td class="n">${s}</td></tr>`;
+  }).join('');
+}
+
+function renderReport(){
+  const m=reportModel();
+  const spR=peopleSplit(m.rows);
+  const en=state.reportLang==='en';
+  const label=reportLabel(en,state.report,m.from,m.to);
+  const nm = en ? (k=>CAT_EN[k]||k||'No category') : catName;
+  const ty = en ? (k=>k||'Not recorded') : typeLabel;
+  const bn = en ? (k=>BAND_EN[k]||k) : (k=>BAND_AR[k]||k);
+  const gn = en ? (k=>GENDER_EN[k]||k) : (k=>GENDER_AR[k]||k);
+  const gv = en ? (k=>k==='غير محدد'?'Not recorded':k) : (k=>k==='غير محدد'?k:govLabel(k));
+  const tbl=(title,rows,fn,opt={})=>{
+    const col=opt.col||(en?'Records':'سجلات');
+    const base=opt.base||m.rows.length;
+    return `<div class="rptblock"><h4>${title}</h4><table class="rpttable">
+    <thead><tr><th>${en?'Item':'البند'}</th><th style="text-align:end">${col}</th><th style="text-align:end">%</th></tr></thead>
+    <tbody>${rows.map(([k,v])=>`<tr><td>${fn?fn(k):k}</td><td class="n">${fmt(v)}</td><td class="n">${pct(v,base)}%</td></tr>`).join('')}</tbody></table></div>`;};
+
+  const head = en
+    ? `<div class="t">Report · ${label}</div><div class="s">Burn Survivors Rehabilitation Project · Ahl Masr Foundation · supported by Drosos</div>`
+    : `<div class="t">تقرير ${label}</div><div class="s">مشروع إعادة تأهيل الناجين من الحروق · مؤسسة أهل مصر · بدعم Drosos</div>`;
+  const summary = en
+    ? `In ${label}, <b>${fmt(m.rows.length)}</b> attendance records were logged for <b>${fmt(spR.total)}</b> unique beneficiaries — <b>${fmt(spR.survivors)}</b> survivors and <b>${fmt(spR.companions)}</b> accompanying family members — across <b>${fmt(m.acts)}</b> activities on <b>${fmt(m.days)}</b> activity days.`
+    : `خلال ${label} تم تسجيل <b>${fmt(m.rows.length)}</b> سجل حضور لـ <b>${fmt(spR.total)}</b> مستفيدًا فريدًا (منهم <b>${fmt(spR.companions)}</b> مرافقًا و${fmt(spR.survivors)} ناجيًا) في <b>${fmt(m.acts)}</b> نشاطًا على مدى <b>${fmt(m.days)}</b> يومًا.`;
+  const cmpH = en
+    ? `<div class="rptblock"><h4>Comparison with the previous period</h4>
+      <table class="rpttable"><thead><tr><th>Indicator</th><th style="text-align:end">This period</th><th style="text-align:end">Previous</th><th style="text-align:end">Change</th></tr></thead>
+      <tbody>${cmpRows(m,en)}</tbody></table></div>`
+    : `<div class="rptblock"><h4>مقارنة بالفترة السابقة</h4>
+      <table class="rpttable"><thead><tr><th>المؤشر</th><th style="text-align:end">الفترة</th><th style="text-align:end">السابقة</th><th style="text-align:end">التغيير</th></tr></thead>
+      <tbody>${cmpRows(m,en)}</tbody></table></div>`;
+  const meth = en
+    ? `<p class="foot">Source: the “Data of Activites” tab, ${fmt(DATA.meta.rows_used)} valid rows through ${DATA.meta.date_max}. Project category is read from the ${CONFIG.CATEGORY_SOURCE==='original'?'original column (L/M)':'suggested column (AA/AB)'}. People counts use the unique beneficiary key. Accompanying family members are counted in beneficiary totals and in the outcome targets, and are excluded from the age and gender breakdowns.</p>`
+    : `<p class="foot">المصدر: تبويب «Data of Activites»، ${fmt(DATA.meta.rows_used)} صفًا صالحًا حتى ${DATA.meta.date_max}. التصنيف مقروء من العمود ${CONFIG.CATEGORY_SOURCE==='original'?'الأصلي (L/M)':'المقترح (AA/AB)'}. المرافقون محتسبون في إجمالي المستفيدين وفي أهداف النتائج، ومستبعدون من تفصيل الفئة العمرية والجنس. أعداد الأشخاص محسوبة بمفتاح المستفيد الفريد.</p>`;
+  const methTitle = en ? 'Methodology notes' : 'ملاحظات المنهجية';
+  const ageT = en ? 'Age group · unique people (survivors only)' : 'الفئة العمرية · أشخاص فريدون (بدون المرافقين)';
+  const genT = en ? 'Gender · unique people (survivors only)' : 'الجنس · أشخاص فريدون (بدون المرافقين)';
+  const pplCol = en ? 'People' : 'أشخاص';
+
+  const body=$('#reportBody');
+  body.dir = en ? 'ltr' : 'rtl';
+  body.innerHTML=`
+    <div class="rptblock">
+      <div class="rpthead"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NCjxwYXRoIGQ9Ik03MC4zNTEyIDI3LjQyMUw2OC4yODIzIDExLjcxMThMNTIuNTcxNCA5LjY0NzdMMzkuOTk1NSAwTDI3LjQyNCA5LjY0NzdMMTEuNzEzMiAxMS43MTY0TDkuNjQ0MjcgMjcuNDI1NUwwIDQwLjAwOUw5LjY0ODc4IDUyLjU3NDVMMTEuNzE3NyA2OC4yODgyTDI3LjQzMzEgNzAuMzU2OEw0MCA4MEw1Mi41NzU5IDcwLjM1MjNMNjguMjg2OCA2OC4yODM2TDcwLjM1NTcgNTIuNTdMODAgNDBMNzAuMzUxMiAyNy40MjFaIiBmaWxsPSJ3aGl0ZSIvPg0KPHBhdGggZD0iTTM4LjQ3NzggOS44ODY3NUwzOS42MDI2IDExLjQwNDRDMzkuMjE1MiAxMS41MDA4IDM4Ljg3NjUgMTEuNzM1NyAzOC42NTAzIDEyLjA2NDZDMzguNDI0MiAxMi4zOTM1IDM4LjMyNjEgMTIuNzkzOCAzOC4zNzQ4IDEzLjE5QzM4LjQyMzQgMTMuNTg2MiAzOC42MTUyIDEzLjk1MDkgMzguOTE0MiAxNC4yMTU0QzM5LjIxMzIgMTQuNDggMzkuNTk4NiAxNC42MjYgMzkuOTk3OCAxNC42MjZDNDAuMzk3IDE0LjYyNiA0MC43ODI0IDE0LjQ4IDQxLjA4MTQgMTQuMjE1NEM0MS4zODA0IDEzLjk1MDkgNDEuNTcyMyAxMy41ODYyIDQxLjYyMDkgMTMuMTlDNDEuNjY5NSAxMi43OTM4IDQxLjU3MTUgMTIuMzkzNSA0MS4zNDUzIDEyLjA2NDZDNDEuMTE5MSAxMS43MzU3IDQwLjc4MDQgMTEuNTAwOCA0MC4zOTMxIDExLjQwNDRMNDEuNTM1OSA5LjkwOTMzQzQxLjYzMTcgOS43ODc0OCA0MS43NTcyIDkuNjkyMzIgNDEuOTAwNCA5LjYzMjk5QzQyLjA0MzYgOS41NzM2NiA0Mi4xOTk2IDkuNTUyMTcgNDIuMzUzNSA5LjU3MDU4TDQ4LjU4NzMgMTAuMzkyNkw0MC4wMDQ2IDMuODAyNzNMMzEuNDIxOSAxMC4zOTcxTDM3LjY1NTYgOS41NzUwOUMzNy44MDk3IDkuNTUzOTMgMzcuOTY2NyA5LjU3NDE1IDM4LjExMDQgOS42MzM2OEMzOC4yNTQgOS42OTMyMiAzOC4zNzkzIDkuNzg5OTEgMzguNDczMyA5LjkxMzg1IiBmaWxsPSIjRjM3NjY4Ii8+DQo8cGF0aCBkPSJNNDIuMzU2OCA3MC40NTIxQzQyLjIwMzQgNzAuNDczOCA0Mi4wNDY5IDcwLjQ1MzkgNDEuOTAzOCA3MC4zOTQzQzQxLjc2MDcgNzAuMzM0NiA0MS42MzY0IDcwLjIzNzYgNDEuNTQzOCA3MC4xMTMzTDQwLjM5NjQgNjguNjE4M0M0MC43ODc0IDY4LjUyMTcgNDEuMTI5NiA2OC4yODU0IDQxLjM1ODMgNjcuOTUzOEM0MS41ODcxIDY3LjYyMjMgNDEuNjg2NSA2Ny4yMTg1IDQxLjYzNzggNjYuODE4N0M0MS41ODkyIDY2LjQxODkgNDEuMzk1OSA2Ni4wNTA3IDQxLjA5NDMgNjUuNzgzNkM0MC43OTI4IDY1LjUxNjYgNDAuNDAzOSA2NS4zNjkxIDQwLjAwMTEgNjUuMzY5MUMzOS41OTgzIDY1LjM2OTEgMzkuMjA5NCA2NS41MTY2IDM4LjkwNzkgNjUuNzgzNkMzOC42MDY0IDY2LjA1MDcgMzguNDEzIDY2LjQxODkgMzguMzY0NCA2Ni44MTg3QzM4LjMxNTggNjcuMjE4NSAzOC40MTUyIDY3LjYyMjMgMzguNjQzOSA2Ny45NTM4QzM4Ljg3MjYgNjguMjg1NCAzOS4yMTQ4IDY4LjUyMTcgMzkuNjA1OSA2OC42MTgzTDM4LjQ3NjYgNzAuMTIyM0MzOC4zODAzIDcwLjI0MzQgMzguMjU0NSA3MC4zMzc3IDM4LjExMTQgNzAuMzk2MkMzNy45NjgyIDcwLjQ1NDcgMzcuODEyNCA3MC40NzU1IDM3LjY1ODkgNzAuNDU2NkwzMS40Mjk3IDY5LjYzOUw0MC4wMTI0IDc2LjIyODlMNDguNTk1MSA2OS42MzQ1TDQyLjM1NjggNzAuNDUyMVoiIGZpbGw9IiNGMzc2NjgiLz4NCjxwYXRoIGQ9Ik03Ni4yMjg0IDM5Ljk5OTdMNjkuNjMzMyAzMS40MThMNzAuNDU1NCAzNy42NTFDNzAuNDc2NyAzNy44MDQ1IDcwLjQ1NjUgMzcuOTYwOCA3MC4zOTY5IDM4LjEwMzdDNzAuMzM3MyAzOC4yNDY3IDcwLjI0MDYgMzguMzcxMSA3MC4xMTY2IDM4LjQ2NEw2OC42MjE0IDM5LjYxMTNDNjguNTIzOSAzOS4yMjA5IDY4LjI4NjkgMzguODc5NyA2Ny45NTUxIDM4LjY1MkM2Ny42MjM0IDM4LjQyNDIgNjcuMjE5OCAzOC4zMjU2IDY2LjgyMDQgMzguMzc0OEM2Ni40MjEgMzguNDIzOSA2Ni4wNTM0IDM4LjYxNzQgNjUuNzg2OCAzOC45MTg4QzY1LjUyMDIgMzkuMjIwMiA2NS4zNzMgMzkuNjA4NyA2NS4zNzMgNDAuMDExQzY1LjM3MyA0MC40MTM0IDY1LjUyMDIgNDAuODAxOCA2NS43ODY4IDQxLjEwMzJDNjYuMDUzNCA0MS40MDQ2IDY2LjQyMSA0MS41OTgxIDY2LjgyMDQgNDEuNjQ3M0M2Ny4yMTk4IDQxLjY5NjQgNjcuNjIzNCA0MS41OTc4IDY3Ljk1NTEgNDEuMzcwMUM2OC4yODY5IDQxLjE0MjMgNjguNTIzOSA0MC44MDExIDY4LjYyMTQgNDAuNDEwN0w3MC4xMTY2IDQxLjU1MzVDNzAuMjM4NSA0MS42NDkyIDcwLjMzMzcgNDEuNzc0NyA3MC4zOTMgNDEuOTE3OUM3MC40NTIzIDQyLjA2MTEgNzAuNDczOCA0Mi4yMTcxIDcwLjQ1NTQgNDIuMzcxTDY5LjY0NjggNDguNTg2TDc2LjIyODQgMzkuOTk5N1oiIGZpbGw9IiNFQkE0NUMiLz4NCjxwYXRoIGQ9Ik0xMi45Njg1IDM4LjM1NTlDMTIuNjAxNSAzOC4zNTU4IDEyLjI0NTIgMzguNDc5MSAxMS45NTY3IDM4LjcwNkMxMS42NjgzIDM4LjkzMyAxMS40NjQ3IDM5LjI1MDMgMTEuMzc4NSAzOS42MDdMOS44Nzg3NiAzOC40NTk4QzkuNzU2OSAzOC4zNjQgOS42NjE3MyAzOC4yMzg1IDkuNjAyMzkgMzguMDk1M0M5LjU0MzA2IDM3Ljk1MjIgOS41MjE1NiAzNy43OTYxIDkuNTM5OTcgMzcuNjQyMkwxMC4zNTc2IDMxLjQwOTJMMy43NzE0OCAzOS45OTA5TDEwLjM2NjYgNDguNTcyN0w5LjU2NzA3IDQyLjM2MjJDOS41NDU5MSA0Mi4yMDgxIDkuNTY2MTQgNDIuMDUxMiA5LjYyNTY4IDQxLjkwNzVDOS42ODUyMSA0MS43NjM5IDkuNzgxOTIgNDEuNjM4NiA5LjkwNTg3IDQxLjU0NDdMMTEuNDAxMSA0MC4zOTc0QzExLjQ3NjMgNDAuNjk1MSAxMS42MzM3IDQwLjk2NTYgMTEuODU1MSA0MS4xNzgyQzEyLjA3NjYgNDEuMzkwOCAxMi4zNTMzIDQxLjUzNjkgMTIuNjUzOCA0MS42QzEyLjk1NDMgNDEuNjYzMSAxMy4yNjY0IDQxLjY0MDYgMTMuNTU0NyA0MS41MzVDMTMuODQzIDQxLjQyOTQgMTQuMDk1OCA0MS4yNDUgMTQuMjg0NSA0MS4wMDI4QzE0LjQ3MzEgNDAuNzYwNiAxNC41OSA0MC40NzAzIDE0LjYyMTcgNDAuMTY1QzE0LjY1MzUgMzkuODU5NyAxNC41OTg5IDM5LjU1MTUgMTQuNDY0MSAzOS4yNzU3QzE0LjMyOTMgMzguOTk5OSAxNC4xMTk4IDM4Ljc2NzQgMTMuODU5NCAzOC42MDQ4QzEzLjU5OSAzOC40NDIyIDEzLjI5ODEgMzguMzU1OSAxMi45OTExIDM4LjM1NTkiIGZpbGw9IiNFQkE0NUMiLz4NCjxwYXRoIGQ9Ik02NS42MTI4IDE0LjM4NTRMNTQuODc5OSAxMi45NzE3TDU5Ljg0ODggMTYuNzk3M0M1OS45NyAxNi44OTI3IDYwLjA2NDcgMTcuMDE3NCA2MC4xMjQgMTcuMTU5OEM2MC4xODMzIDE3LjMwMjEgNjAuMjA1MiAxNy40NTcyIDYwLjE4NzYgMTcuNjEwM0w1OS45MzkyIDE5LjQ4MDNDNTkuNTk0MyAxOS4yNzIzIDU5LjE4NTMgMTkuMTk3NiA1OC43ODkyIDE5LjI3MDVDNTguMzkzMSAxOS4zNDM0IDU4LjAzNzQgMTkuNTU4NyA1Ny43ODkxIDE5Ljg3NThDNTcuNTQwOSAyMC4xOTI5IDU3LjQxNzMgMjAuNTg5OSA1Ny40NDE4IDIwLjk5MThDNTcuNDY2MiAyMS4zOTM4IDU3LjYzNjkgMjEuNzcyOSA1Ny45MjE2IDIyLjA1NzZDNTguMjA2NCAyMi4zNDI0IDU4LjU4NTYgMjIuNTEzMSA1OC45ODc2IDIyLjUzNzVDNTkuMzg5NiAyMi41NjE5IDU5Ljc4NjYgMjIuNDM4MyA2MC4xMDM3IDIyLjE5MDFDNjAuNDIwOSAyMS45NDE5IDYwLjYzNjIgMjEuNTg2MiA2MC43MDkxIDIxLjE5MDJDNjAuNzgyIDIwLjc5NDIgNjAuNzA3MyAyMC4zODUxIDYwLjQ5OTMgMjAuMDQwM0w2Mi4zNjk0IDE5Ljc5MTlDNjIuNTIyNiAxOS43NzQzIDYyLjY3NzggMTkuNzk2MiA2Mi44MjAxIDE5Ljg1NTVDNjIuOTYyNCAxOS45MTQ4IDYzLjA4NzIgMjAuMDA5NSA2My4xODI1IDIwLjEzMDdMNjcuMDA4NiAyNS4xMjE2TDY1LjYxMjggMTQuMzg1NFoiIGZpbGw9IiM4RUM1RDUiLz4NCjxwYXRoIGQ9Ik0xOS43OTUxIDYyLjM4NTJMMjAuMDQzNiA2MC41MTUzQzIwLjM4MjYgNjAuNzI5NyAyMC43ODg1IDYwLjgxMjQgMjEuMTg0NSA2MC43NDc3QzIxLjU4MDQgNjAuNjgzIDIxLjkzODkgNjAuNDc1NSAyMi4xOTIxIDYwLjE2NDNDMjIuNDQ1MiA1OS44NTMxIDIyLjU3NTUgNTkuNDU5OSAyMi41NTgzIDU5LjA1OTJDMjIuNTQxMSA1OC42NTg0IDIyLjM3NzUgNTguMjc3OSAyMi4wOTg1IDU3Ljk4OTZDMjEuODE5NiA1Ny43MDEzIDIxLjQ0NDYgNTcuNTI1MiAyMS4wNDQ2IDU3LjQ5NDhDMjAuNjQ0NiA1Ny40NjQzIDIwLjI0NzMgNTcuNTgxNSAxOS45Mjc5IDU3LjgyNDJDMTkuNjA4NSA1OC4wNjcgMTkuMzg5MSA1OC40MTg0IDE5LjMxMTQgNTguODExOUMxOS4yMzM3IDU5LjIwNTQgMTkuMzAyOSA1OS42MTM4IDE5LjUwNiA1OS45NTk3TDE3LjYzNTkgNjAuMjAzNkMxNy40ODI0IDYwLjIyNjQgMTcuMzI1NSA2MC4yMDY5IDE3LjE4MjMgNjAuMTQ3MkMxNy4wMzkgNjAuMDg3NSAxNi45MTQ3IDU5Ljk4OTkgMTYuODIyOCA1OS44NjQ5TDEyLjk5MjIgNTQuODk2NUwxNC4zODM1IDY1LjYwNTZMMjUuMTIwOSA2Ny4wMTQ4TDIwLjE1MiA2My4xODkyQzIwLjAzMDEgNjMuMDkzNCAxOS45MzQ5IDYyLjk2NzkgMTkuODc1NiA2Mi44MjQ3QzE5LjgxNjMgNjIuNjgxNiAxOS43OTQ4IDYyLjUyNTUgMTkuODEzMiA2Mi4zNzE2IiBmaWxsPSIjOEVDNUQ1Ii8+DQo8cGF0aCBkPSJNNjMuMjAxMSA1OS44NjQ2QzYzLjEwNzkgNTkuOTg3MSA2Mi45ODQxIDYwLjA4MjkgNjIuODQyMiA2MC4xNDI0QzYyLjcwMDMgNjAuMjAxOCA2Mi41NDUyIDYwLjIyMjkgNjIuMzkyNSA2MC4yMDM0TDYwLjUyMjQgNTkuOTU1QzYwLjczMjIgNTkuNjEgNjAuODA4NiA1OS4yMDAyIDYwLjczNyA1OC44MDI5QzYwLjY2NTQgNTguNDA1NSA2MC40NTA5IDU4LjA0ODEgNjAuMTMzOSA1Ny43OThDNTkuODE2OSA1Ny41NDc5IDU5LjQxOTMgNTcuNDIyNSA1OS4wMTYyIDU3LjQ0NTRDNTguNjEzIDU3LjQ2ODMgNTguMjMyMiA1Ny42Mzc5IDU3Ljk0NTUgNTcuOTIyMkM1Ny42NTg5IDU4LjIwNjYgNTcuNDg2MiA1OC41ODYgNTcuNDYgNTguOTg4OUM1Ny40MzM5IDU5LjM5MTggNTcuNTU2MSA1OS43OTAzIDU3LjgwMzcgNjAuMTA5M0M1OC4wNTEyIDYwLjQyODMgNTguNDA3IDYwLjY0NTYgNTguODAzOCA2MC43MjA0QzU5LjIwMDYgNjAuNzk1MSA1OS42MTExIDYwLjcyMjEgNTkuOTU3NyA2MC41MTVMNjAuMjA2MiA2Mi4zODQ5QzYwLjIyNyA2Mi41MzgzIDYwLjIwNjYgNjIuNjk0NSA2MC4xNDcgNjIuODM3NEM2MC4wODc1IDYyLjk4MDMgNTkuOTkxIDYzLjEwNDcgNTkuODY3NCA2My4xOThMNTQuODk4NCA2Ny4wMjgxTDY1LjYxNzggNjUuNjA1NEw2Ny4wMzE3IDU0Ljg2OTFMNjMuMjAxMSA1OS44NjQ2WiIgZmlsbD0iIzQwOEQ4NyIvPg0KPHBhdGggZD0iTTIwLjEyODIgMTYuODI0M0wyNS4xMTk3IDEyLjk5NDFMMTQuMzgyMyAxNC4zODUzTDEyLjk2MzkgMjUuMTIxNUwxNi43OSAyMC4xNTMxQzE2Ljg4NTcgMjAuMDMxMyAxNy4wMTEzIDE5LjkzNjEgMTcuMTU0NCAxOS44NzY4QzE3LjI5NzYgMTkuODE3NSAxNy40NTM3IDE5Ljc5NiAxNy42MDc2IDE5LjgxNDRMMTkuNDc3NyAyMC4wNjI4QzE5LjI2OTcgMjAuNDA3NiAxOS4xOTUxIDIwLjgxNjYgMTkuMjY3OSAyMS4yMTI3QzE5LjM0MDggMjEuNjA4NyAxOS41NTYxIDIxLjk2NDQgMTkuODczMyAyMi4yMTI2QzIwLjE5MDQgMjIuNDYwOCAyMC41ODc0IDIyLjU4NDMgMjAuOTg5NCAyMi41NTk5QzIxLjM5MTQgMjIuNTM1NSAyMS43NzA2IDIyLjM2NDggMjIuMDU1NCAyMi4wODAxQzIyLjM0MDEgMjEuNzk1NCAyMi41MTA4IDIxLjQxNjIgMjIuNTM1MyAyMS4wMTQzQzIyLjU1OTcgMjAuNjEyMyAyMi40MzYxIDIwLjIxNTQgMjIuMTg3OSAxOS44OTgyQzIxLjkzOTYgMTkuNTgxMSAyMS41ODM5IDE5LjM2NTggMjEuMTg3OCAxOS4yOTNDMjAuNzkxNyAxOS4yMjAxIDIwLjM4MjcgMTkuMjk0NyAyMC4wMzc4IDE5LjUwMjdMMTkuNzkzOSAxNy42MzI4QzE5Ljc3MTIgMTcuNDc5NyAxOS43OTAyIDE3LjMyMzQgMTkuODQ5IDE3LjE4MDNDMTkuOTA3OSAxNy4wMzcxIDIwLjAwNDMgMTYuOTEyNiAyMC4xMjgyIDE2LjgxOTgiIGZpbGw9IiM0MDhEODciLz4NCjxwYXRoIGQ9Ik02MS43Njg1IDMxLjk3MzVDNjEuNzY4NSAzMS45NzM1IDU5LjE0NDMgMzQuNjgzNSA1OS4wNTg1IDM2LjM5OTlDNTguOTgyOSAzNy43NzA2IDU5LjEzNTUgMzkuMTQ0MyA1OS41MTAyIDQwLjQ2NDlDNTkuODUzNCA0MS45NTA5IDYwLjQ0NTEgNDUuNTUwNyA2MC4yNTk5IDQ2Ljk4NzFDNjAuMDc0NyA0OC40MjM0IDU4LjU3NTIgNTAuODY2OSA1OC41NzUyIDUwLjg2NjlDNTguNTc1MiA1MC44NjY5IDU5LjMwMjQgNTAuNDE1MiA2MC40Njc3IDQ4LjMxMDVDNjEuNjMzIDQ2LjIwNTcgNjEuOTQ5MiA0NS4yMTIgNjIuMDYyMSA0My4yNjk4QzYyLjE3NSA0MS4zMjc2IDYxLjI4OTcgMzcuNDc5NCA2MS4xNTg4IDM2LjA4ODJDNjEuMDI3OCAzNC42OTcxIDYwLjcyOTcgMzMuNjA0IDYxLjgwMDEgMzEuOTYiIGZpbGw9IiMyMDMwMzIiLz4NCjxwYXRoIGQ9Ik01OC4xMDQzIDMyLjk5OTNDNTguNTU2IDMyLjk5OTMgNTguNDcwMSAzMy41MTQyIDU4LjEwNDMgMzQuMzAwMUM1Ny45MTI0IDM0LjcwMjMgNTcuNjk5OCAzNS4wOTQzIDU3LjQ2NzQgMzUuNDc0NUM1Ny4zODYxIDM1LjY2ODcgNTcuMTMzMiAzNi40OTk4IDU3LjcxNTggMzUuNjU1MUM1OC4yOTg1IDM0LjgxMDUgNTkuMTg4MyAzMy4zNjUyIDU5LjE4ODMgMzMuMzY1MkM1OS4xODgzIDMzLjM2NTIgNjAuMDkxNiAzMi4wNTUzIDYwLjAxOTQgMzEuNTU4NUM1OS45NDcxIDMxLjA2MTYgNTkuNzM0OCAzMC45MDgxIDU4Ljk1NzkgMzAuODA0MkM1OC4xODExIDMwLjcwMDMgNTguMTQwNCAyOS44MjQxIDU4LjYyODIgMjguODA3OEM1OS4xMTYgMjcuNzkxNSA1OS4wMjU3IDI3LjczNzMgNTguNjI4MiAyOC4yMzg3QzU4LjIzMDcgMjguNzQwMSA1Ni42OTA2IDMwLjg2MjkgNTYuNzEzMSAzMS44NTIxQzU2LjczNTcgMzIuODQxMiA1Ny42MzkxIDMyLjk3MjIgNTguMDY4MSAzMi45ODEyIiBmaWxsPSIjMjAzMDMyIi8+DQo8cGF0aCBkPSJNNTYuMjEzNCAzNy42NDI4QzU0LjY2NCAzNi44MjA3IDU1LjA1MjUgMzYuNDA5NyA1NS41MzEzIDM1LjM4NDRDNTYuMDEwMSAzNC4zNTkxIDU0Ljc5OTUgMzUuNTY5NiA1NC4wODEzIDM2LjYzMUM1My4zNjMxIDM3LjY5MjUgNTMuNDk4NiAzOC40MDYxIDUzLjQ5ODYgMzguNDA2MUM1Mi44MzkgMzguMjAyOCA1Mi4yNzg5IDM4LjUwMDkgNTEuNDYxMyAzOS41OTRDNTAuOTI5NSA0MC40MzE4IDUwLjYyNTkgNDEuMzk0IDUwLjU4MDQgNDIuMzg1M0M0OC41Mzg3IDQyLjQzNSA0OC4wNTA4IDM5LjIyMzYgNDguMjA4OSAzNy4xNDE0QzQ4LjM2NyAzNS4wNTkyIDQ5Ljc1ODMgMzMuMzU2NCA1MC4yMDU1IDMyLjc2NDdDNTAuNjUyNyAzMi4xNzMgNTAuMzYzNiAzMi4xNDU5IDUwLjAyNDggMzIuMzg1M0M0OC42MTcxIDMzLjYyMjYgNDcuNDQyMiAzNS4xMDE4IDQ2LjU1NTYgMzYuNzUzQzQ1LjQwMzcgMzkuMDExMyA0Ni4yNDg0IDQwLjgxOCA0Ni44MTc2IDQzLjI5NzdDNDcuMTYwMyA0NC42NTM2IDQ3LjMxMjMgNDYuMDUwNyA0Ny4yNjkzIDQ3LjQ0ODZDNDUuNjI5NiA0OC44ODQ5IDQyLjQ2NzUgNDkuODY5NSAzOS43NzUyIDQ5LjUzNTNDMzcuMDgzIDQ5LjIwMSAzOC4yNjIgNDQuODM3OSAzOC43OTUgNDMuNDYwM0MzOS4zMjggNDIuMDgyNyAzOC45MTI1IDQyLjMwODUgMzcuOTQxMyA0NC40OTkxQzM2Ljk3IDQ2LjY4OTcgMzYuMjQyOCA0OS41NzE0IDM4LjEyMTkgNTEuMDk4MUM0MC4wMDExIDUyLjYyNDcgNDMuNzIzMyA1Mi40MTI0IDQ2LjM1NjggNTAuMjc2QzQ4Ljk5MDQgNDguMTM5NiA0OS4xODQ2IDQ0LjY3OTggNDkuMTg0NiA0NC42Nzk4QzQ5LjY3NjYgNDQuOTg0MSA1MC4yNDM2IDQ1LjE0NTMgNTAuODIyMSA0NS4xNDUzQzUxLjQwMDYgNDUuMTQ1MyA1MS45Njc3IDQ0Ljk4NDEgNTIuNDU5NiA0NC42Nzk4QzU0Ljg3NjMgNDUuNzUwMyA1Ny4wODk4IDQ0LjIyODEgNTguMDI0OCA0MS41MTgxQzU4Ljk1OTkgMzguODA4MSA1Ny43ODU0IDM4LjQ5NjQgNTYuMjE3OSAzNy42NzQ0TTUyLjY5NDUgNDEuOTAyQzUyLjQyNzcgNDEuNzg5NiA1Mi4xOTk4IDQxLjYwMTIgNTIuMDM5MSA0MS4zNjAzQzUxLjg3ODUgNDEuMTE5NCA1MS43OTIyIDQwLjgzNjYgNTEuNzkxMSA0MC41NDdDNTIuMTY2OCA0MC40MTE3IDUyLjU3MTggNDAuMzc4NSA1Mi45NjQ2IDQwLjQ1MDdDNTMuMzU3NCA0MC41MjI5IDUzLjcyNCA0MC42OTggNTQuMDI3MSA0MC45NThDNTMuNjIwOCA0MS4zMzcxIDUzLjE2NDkgNDEuNjU5MiA1Mi42NzE5IDQxLjkxNTZNNTQuNjU5NSA0Mi4yODE0QzU0LjgxMzEgNDEuODg2MiA1NC44ODMxIDQxLjQ2MzQgNTQuODY1MiA0MS4wMzk4QzU0Ljg0NzMgNDAuNjE2MSA1NC43NDE5IDQwLjIwMDcgNTQuNTU1NiAzOS44MTk4QzU0LjU1NTYgMzkuODE5OCA1Ni4yNjc2IDQwLjU4MzEgNTYuNjg3NyA0MS43NDg1QzU2LjY4NzcgNDEuNzQ4NSA1Ni41OTc0IDQyLjA2NDYgNTQuNjU5NSA0Mi4yODE0WiIgZmlsbD0iIzIwMzAzMiIvPg0KPHBhdGggZD0iTTM5LjgzMjggNDAuOTIxNkMzOS43OTE5IDQxLjA0NDUgMzkuNzgwMyA0MS4xNzUyIDM5Ljc5ODkgNDEuMzAzNEMzOS44MTc1IDQxLjQzMTUgMzkuODY1OSA0MS41NTM2IDM5Ljk0IDQxLjY1OThDNDAuMDE0MiA0MS43NjYgNDAuMTEyMSA0MS44NTMzIDQwLjIyNjEgNDEuOTE0OUM0MC4zNCA0MS45NzY2IDQwLjQ2NjggNDIuMDEwNyA0MC41OTYyIDQyLjAxNDZDNDEuMTQ5NyA0Mi4xMDMgNDEuNzE1NSA0Mi4wNzY5IDQyLjI1ODYgNDEuOTM3OEM0Mi44MDg1IDQwLjk4NSA0My4xNzkgMzkuOTM5NCA0My4zNTE3IDM4Ljg1MjlDNDMuNTQxNCAzNy4yODU2IDQxLjc3NTIgMzYuOTMzMyA0MS4xODggMzcuMDEwMUM0MC42MDA3IDM3LjA4NjkgMzkuMTU1MiAzNy41NDMxIDM3LjczNjggMzkuMjY4NUMzNi4zMTg0IDQwLjk5MzkgMzUuOTc1MSA0Mi40NTczIDM0Ljk4MTMgNDMuNDY0NUMzNC41OTk4IDQzLjg4NDYgMzQuMTI2OCA0NC4yMTE0IDMzLjU5ODkgNDQuNDE5N0MzMy4wNzEgNDQuNjI4IDMyLjUwMjMgNDQuNzEyMyAzMS45MzY3IDQ0LjY2NTlDMzEuMDMzMyA0NC41NzExIDI5LjY0NjUgNDQuMzA0NiAyOS4zMTIyIDQyLjY4MzFDMjkuMzEyMiA0Mi42ODMxIDMxLjcxOTkgNDIuNzczNCAzMy4zMDk5IDQxLjYzMDdDMzQuOSA0MC40ODggMzYuMTY0OCAzOS40OTQzIDM2Ljk5MTUgMzYuNjYyM0MzNy44MTgxIDMzLjgzMDMgMzYuMTI0MiAzMi45OTkzIDM0LjkwNDUgMzMuMDQ5QzMzLjY4NDkgMzMuMDk4NiAzMS43NDI1IDM0LjUwNzkgMzAuOTIwMyAzNS42Nzc3QzMwLjI4MiAzNi42MTg0IDI5LjcwOTkgMzcuNjAyNCAyOS4yMDgzIDM4LjYyMjZDMjkuMjA4MyAzOC42MjI2IDI2LjIzNiAzNy42NDcgMjQuNjkxMSAzOC4wMjY0QzIzLjg4OTMgMzguMjMzNCAyMy4xNDAzIDM4LjYwNzYgMjIuNDkzMyAzOS4xMjQ1QzIxLjg0NjQgMzkuNjQxMyAyMS4zMTYxIDQwLjI4OTIgMjAuOTM3MyA0MS4wMjU1QzE5Ljk3OTYgNDIuNzA1NyAxOS40Mjg1IDQzLjkyNTIgMTkuMjkzIDQ0LjE4NzJDMTkuMjkzIDQ0LjE4NzIgMTcuMDM0NCA0OC44MjU4IDE1LjQ2MjQgNTAuMDU4OUMxMy44OTA0IDUxLjI5MiAxMy40NDc3IDUxLjY0NDMgMTUuMTIzNiA1MS4xMjk0QzE2Ljc5OTUgNTAuNjE0NCAxNy44NjU2IDQ5Ljg2OTIgMTguOTk0OSA0Ny42NDdDMjAuMTI0MiA0NS40MjQ3IDIxLjE1ODYgNDMuNjM2MSAyMi41NDA5IDQyLjU1NjZDMjMuMjc3MiA0MS45ODMgMjQuNTQ2NSA0MS41OTQ2IDI2LjE5MDggNDIuMDIzN0MyNy44MzUxIDQyLjQ1MjcgMjguNDIyMyA0Mi41ODM3IDI4LjQyMjMgNDIuNTgzN0MyOC40MjIzIDQyLjU4MzcgMjguMjIzNiA0NS41NDY3IDI5LjYxOTQgNDYuODcwMUMzMC4wMDEzIDQ3LjIzMzMgMzAuNDU4IDQ3LjUwODUgMzAuOTU3NiA0Ny42NzY1QzMxLjQ1NzEgNDcuODQ0NiAzMS45ODczIDQ3LjkwMTMgMzIuNTExMSA0Ny44NDI4QzMzLjAzNDkgNDcuNzg0MyAzMy41Mzk2IDQ3LjYxMTkgMzMuOTg5NyA0Ny4zMzc3QzM0LjQzOTggNDcuMDYzNiAzNC44MjQ1IDQ2LjY5NDMgMzUuMTE2OCA0Ni4yNTU4QzM2LjYxMiA0NC4xMjg0IDM3LjY4MjYgNDEuNzEyIDM5LjgxNDcgNDAuODY3NE0zMi44MzExIDM2LjAxNjRDMzUuMzY5OCAzNC42NjE0IDM2LjMzMiAzNi4yOTY1IDM2LjMzMiAzNi4yOTY1QzM0LjY3MzMgMzcuODY0IDMyLjQ3NTQgMzguNzM0IDMwLjE5MzEgMzguNzI2NUMzMC4xOTMxIDM4LjcyNjUgMzAuNjgwOSAzNy4xNDU2IDMyLjgzMTEgMzYuMDE2NFoiIGZpbGw9IiMyMDMwMzIiLz4NCjwvc3ZnPg0K" alt="">
+        <div>${head}</div></div>
+      <p class="rptsummary">${summary}</p>
+    </div>
+    ${cmpH}
+    ${tbl(en?'By project category':'حسب فئة المشروع', m.byCat, nm)}
+    ${tbl(en?'Most frequent activity types':'أكثر أنواع الأنشطة', m.byType.slice(0,10), ty)}
+    ${tbl(en?'By governorate':'حسب المحافظة', m.byGov, gv)}
+    ${tbl(ageT, m.byBand, bn, {col:pplCol, base:m.surv})}
+    ${tbl(genT, m.byGender, gn, {col:pplCol, base:m.surv})}
+    <div class="rptblock"><h4>${methTitle}</h4>${meth}</div>`;
+}
+
+function reportText(lang){
+  const en = (lang||state.reportLang)==='en';
+  const m=reportModel();
+  const spT=peopleSplit(m.rows);
+  const label=reportLabel(en,state.report,m.from,m.to);
+  if(en){
+    return [
+      `Report · ${label} — Burn Survivors Rehabilitation Project (Ahl Masr Foundation · Drosos)`,
+      ``,
+      `Attendance records: ${fmt(m.rows.length)}`,
+      `Unique beneficiaries: ${fmt(spT.total)} (${fmt(spT.survivors)} survivors, ${fmt(spT.companions)} accompanying family members)`,
+      `Activities delivered: ${fmt(m.acts)} · Activity days: ${fmt(m.days)}`,
+      ``,
+      `By project category:`,
+      ...m.byCat.map(([k,v])=>`• ${CAT_EN[k]||k}: ${fmt(v)} records (${pct(v,m.rows.length)}%)`),
+      ``,
+      `Most frequent activity types:`,
+      ...m.byType.slice(0,6).map(([k,v])=>`• ${k}: ${fmt(v)}`),
+      ``,
+      `By governorate:`,
+      ...m.byGov.map(([k,v])=>`• ${k==='غير محدد'?'Not recorded':k}: ${fmt(v)}`),
+      ``,
+      `Age group (survivors only):`,
+      ...m.byBand.map(([k,v])=>`• ${BAND_EN[k]||k}: ${fmt(v)}`),
+      ``,
+      `Gender (survivors only):`,
+      ...m.byGender.map(([k,v])=>`• ${GENDER_EN[k]||k}: ${fmt(v)}`),
+      ``,
+      `Source: the "Data of Activites" tab, through ${DATA.meta.date_max}. Accompanying family members are counted in beneficiary totals and excluded from the age and gender breakdowns.`
+    ].join('\n');
+  }
+  return [
+    `تقرير ${label} — مشروع إعادة تأهيل الناجين من الحروق (أهل مصر · Drosos)`,
+    ``,
+    `سجلات الحضور: ${fmt(m.rows.length)}`,
+    `مستفيدون فريدون: ${fmt(spT.total)} (${fmt(spT.survivors)} ناجيًا و${fmt(spT.companions)} مرافقًا)`,
+    `أنشطة منفذة: ${fmt(m.acts)} · أيام نشاط: ${fmt(m.days)}`,
+    ``,
+    `حسب فئة المشروع:`,
+    ...m.byCat.map(([k,v])=>`• ${catName(k)}: ${fmt(v)} سجل (${pct(v,m.rows.length)}%)`),
+    ``,
+    `أكثر أنواع الأنشطة:`,
+    ...m.byType.slice(0,6).map(([k,v])=>`• ${typeLabel(k)}: ${fmt(v)}`),
+    ``,
+    `حسب المحافظة:`,
+    ...m.byGov.map(([k,v])=>`• ${govLabel(k)}: ${fmt(v)}`),
+    ``,
+    `الفئة العمرية (بدون المرافقين):`,
+    ...m.byBand.map(([k,v])=>`• ${BAND_AR[k]||k}: ${fmt(v)}`),
+    ``,
+    `الجنس (بدون المرافقين):`,
+    ...m.byGender.map(([k,v])=>`• ${GENDER_AR[k]||k}: ${fmt(v)}`),
+    ``,
+    `المصدر: تبويب Data of Activites حتى ${DATA.meta.date_max}. المرافقون محتسبون في إجمالي المستفيدين ومستبعدون من تفصيل الفئة العمرية والجنس.`
+  ].join('\n');
+}
+
+/* ---------- master render ---------- */
+function renderAll(){
+  renderPeriodBar(); renderWatchdog(); renderKpis(); renderTrend(); renderCategory(); renderTargets();
+  renderDemographics(); renderTypes(); renderGovs(); renderHealth(); renderActiveChips();
+  if(state.view==='reports') renderReport();
+  renderIndicators();
+}
+
+
+/* =========================================================================
+   INDICATORS — 58 logframe indicators
+   27 derived live from the sheet, 31 manual. Targets: the four outcome
+   targets are confirmed (900/900/500/200) and include companions.
+   ========================================================================= */
+let INDICATORS = [];
+const OUTCOME_AR = {
+  'Intermediate Outcome 1: Improved Mental Health and Well-being of Burn Survivors':'النتيجة 1 · الصحة النفسية والرفاه',
+  'Intermediate Outcome 2: Enhanced Social Adaptability of Burn Survivors':'النتيجة 2 · التكيّف الاجتماعي',
+  'Intermediate Outcome 3: Enhanced Skill Development of Burn Survivors':'النتيجة 3 · تنمية المهارات',
+  'Intermediate Outcome 4: Economic Empowerment of Burn Survivors':'النتيجة 4 · التمكين الاقتصادي',
+  'Intermediate Outcome 5: Sustainability and Knowledge Sharing Ensured':'النتيجة 5 · الاستدامة ومشاركة المعرفة'
+};
+const AWARENESS = ['Develop and distribute awareness materials','Conduct awareness sessions in schools and universities','Organize corporate inclusion programs'];
+const SOCIAL = ['Trips','Camps','Events','Social gathering','Social Reintegration Activity','Recreational and cultural activities'];
+const survOnly = rows => rows.filter(r=>!isCompanion(r));
+const compOnly = rows => rows.filter(isCompanion);
+const ofType = (rows,types) => rows.filter(r=>types.includes(typeOf(r)));
+const ofCat = (rows,cat) => rows.filter(r=>catOf(r)===cat);
+const uniqCount = rows => new Set(rows.map(r=>r[F.KEY]).filter(Boolean)).size;
+function groupCodes(rows){
+  const set=new Set();
+  for(const r of rows){
+    const m=`${r[F.SESSION]} ${r[F.ACT]}`.match(/GT[-_ ]?[A-Za-z0-9]+/gi);
+    if(m) m.forEach(x=>set.add(x.replace(/[-_ ]/g,'-').toUpperCase()));
+  }
+  return set;
+}
+const DERIVED_RULES = {
+  'OP1.1.1': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Group therapy','One-to-One','Monthly support group']))},
+  'OP1.1.2': {mode:'groups',     sel:rows=>ofType(rows,['Group therapy'])},
+  'OP1.1.3': {mode:'people',     sel:rows=>survOnly(ofType(rows,['One-to-One']))},
+  'OP1.1.4': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Group therapy']))},
+  'OP1.1.5': {mode:'records',    sel:rows=>ofType(rows,['One-to-One'])},
+  'OP1.2.1': {mode:'records',    sel:rows=>compOnly(ofCat(rows,'ER1: Psychosocial Support'))},
+  'OP2.1.2': {mode:'activities', sel:rows=>ofType(rows,['Conduct awareness sessions in schools and universities'])},
+  'OP2.1.3': {mode:'activities', sel:rows=>ofType(rows,['Organize corporate inclusion programs'])},
+  'OP2.1.4': {mode:'people',     sel:rows=>survOnly(ofType(rows,[...AWARENESS,'Events']))},
+  'OP2.2.1': {mode:'activities', sel:rows=>ofType(rows,['Monthly support group'])},
+  'OP2.2.2': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Monthly support group']))},
+  'OP2.2.3': {mode:'activities', sel:rows=>ofType(rows,['Peer-to-Peer Mentorship'])},
+  'OP2.2.4': {mode:'activities', sel:rows=>ofType(rows,['Monthly resilience workshops'])},
+  'OP2.3.1': {mode:'activities', sel:rows=>ofType(rows,['Trips'])},
+  'OP2.3.2': {mode:'activities', sel:rows=>ofType(rows,['Camps'])},
+  'OP2.3.3': {mode:'activities', sel:rows=>ofType(rows,SOCIAL)},
+  'OP2.3.4': {mode:'people',     sel:rows=>survOnly(ofType(rows,SOCIAL))},
+  'OP2.3.5': {mode:'records',    sel:rows=>compOnly(ofType(rows,SOCIAL))},
+  'OP3.1.1': {mode:'people',     sel:rows=>survOnly(ofCat(rows,'ER6: Skills Development'))},
+  'OP3.1.2': {mode:'activities', sel:rows=>ofCat(rows,'ER6: Skills Development')},
+  'OP4.1.1': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Career Readiness Camps','Employability skills training','Other Professional trainings']))},
+  'OP4.1.2': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Vocational Training']))},
+  'OP4.1.3': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Digital Literacy']))},
+  'OP4.2.1': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Job Placement']))},
+  'OP4.2.2': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Job interviews']))},
+  'OP4.3.1': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Entrepreneurship Training']))},
+  'OP4.3.3': {mode:'people',     sel:rows=>survOnly(ofType(rows,['Business plan submission']))}
+};
+const MODE_AR = {people:'أشخاص فريدون', records:'سجلات حضور', activities:'أنشطة مختلفة', groups:'مجموعات'};
+/* what each computed indicator reads, so the card can name it */
+const RULE_SOURCE = {
+  'OP1.1.1': {types:['Group therapy','One-to-One','Monthly support group']},
+  'OP1.1.2': {types:['Group therapy']},
+  'OP1.1.3': {types:['One-to-One']},
+  'OP1.1.4': {types:['Group therapy']},
+  'OP1.1.5': {types:['One-to-One']},
+  'OP1.2.1': {cat:'ER1: Psychosocial Support', who:'companions'},
+  'OP2.1.2': {types:['Conduct awareness sessions in schools and universities']},
+  'OP2.1.3': {types:['Organize corporate inclusion programs']},
+  'OP2.1.4': {types:[...AWARENESS,'Events']},
+  'OP2.2.1': {types:['Monthly support group']},
+  'OP2.2.2': {types:['Monthly support group']},
+  'OP2.2.3': {types:['Peer-to-Peer Mentorship']},
+  'OP2.2.4': {types:['Monthly resilience workshops']},
+  'OP2.3.1': {types:['Trips']},
+  'OP2.3.2': {types:['Camps']},
+  'OP2.3.3': {types:SOCIAL},
+  'OP2.3.4': {types:SOCIAL},
+  'OP2.3.5': {types:SOCIAL, who:'companions'},
+  'OP3.1.1': {cat:'ER6: Skills Development'},
+  'OP3.1.2': {cat:'ER6: Skills Development'},
+  'OP4.1.1': {types:['Career Readiness Camps','Employability skills training','Other Professional trainings']},
+  'OP4.1.2': {types:['Vocational Training']},
+  'OP4.1.3': {types:['Digital Literacy']},
+  'OP4.2.1': {types:['Job Placement']},
+  'OP4.2.2': {types:['Job interviews']},
+  'OP4.3.1': {types:['Entrepreneurship Training']},
+  'OP4.3.3': {types:['Business plan submission']}
+};
+function actsLine(code, allRows){
+  const src=RULE_SOURCE[code]; if(!src) return '';
+  if(src.cat){
+    const has=allRows.some(r=>catOf(r)===src.cat);
+    return `<div class="indacts">يُحسب من فئة: ${CAT_SHORT[src.cat]||src.cat}${has?'':' · لا صفوف بهذه الفئة في الشيت بعد'}</div>`;
+  }
+  const names=src.types.map(t=>typeLabel(t)).join(' · ');
+  const absent=src.types.every(t=>!allRows.some(r=>typeOf(r)===t));
+  const note=absent?'<em> · هذا النشاط غير مسجَّل في تبويب الأنشطة بعد، لذلك الرقم صفر</em>':'';
+  return `<div class="indacts">النشاط المقاس: ${names}${note}</div>`;
+}
+
+function computeDerived(code, rows){
+  const rule=DERIVED_RULES[code];
+  if(!rule) return {value:null, used:[], mode:null};
+  const used=rule.sel(rows);
+  let value=0;
+  if(rule.mode==='people') value=uniqCount(used);
+  else if(rule.mode==='records') value=used.length;
+  else if(rule.mode==='activities') value=new Set(used.map(r=>r[F.ACT]).filter(Boolean)).size;
+  else if(rule.mode==='groups') value=groupCodes(used).size;
+  return {value, used, mode:rule.mode};
+}
+const STORE = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:(JSON.parse(v)??d); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const manKey = c => 'drosos.man.'+c;
+const tgtKey = c => 'drosos.tgt.'+c;
+
+function indicatorValue(ind, allRows){
+  if((ind.basis||'').startsWith('Derived')){
+    const r=computeDerived(ind.code, allRows);
+    return {...r, derived:true};
+  }
+  const v=STORE.get(manKey(ind.code), null);
+  return {value: v===null?null:Number(v), used:[], mode:'manual', derived:false};
+}
+function outcomeTargetsHTML(){
+  const targets=DATA.meta.targets||{};
+  const order=Object.keys(targets).filter(k=>!k.startsWith('_'));
+  const rows=DATA.rows;
+  const items=order.map(c=>{
+    const s=new Set(), comp=new Set();
+    for(const r of rows){ if(catOf(r)!==c) continue; const k=r[F.KEY]; if(!k) continue; (isCompanion(r)?comp:s).add(k); }
+    return {c, surv:s.size, comp:comp.size, got:s.size+comp.size, tgt:n(targets[c])};
+  });
+  return `<div class="outtgt"><div class="ft">أهداف النتائج (معتمدة · تشمل المرافقين)</div>
+    ${items.map(it=>{
+      const pc=Math.min(100,Math.round(1000*it.got/(it.tgt||1))/10);
+      return `<div class="otrow"><span class="otname">${catName(it.c)}</span>
+        <span class="otbar"><i style="width:${pc}%;background:${catColor(it.c)}"></i></span>
+        <span class="otval">${fmt(it.surv)}+${fmt(it.comp)} / ${fmt(it.tgt)}</span></div>`;
+    }).join('')}
+    <div class="othint">الرقم الأول ناجون، والثاني مرافقون. المجموع هو ما يُحتسب داخل الهدف.</div></div>`;
+}
+function renderIndicators(){
+  const host=$('#indList'), sum=$('#indSummary');
+  if(!host || !INDICATORS.length) return;
+  const allRows=DATA.rows;
+  const derivedCount=INDICATORS.filter(i=>(i.basis||'').startsWith('Derived')).length;
+  const manualCount=INDICATORS.length-derivedCount;
+  let withTarget=0;
+  for(const ind of INDICATORS){
+    const t=STORE.get(tgtKey(ind.code), ind.target);
+    if(typeof t==='number') withTarget++;
+  }
+  sum.innerHTML=`<div class="card">
+    <div class="cardhead"><h3>مؤشرات الإطار المنطقي</h3><span class="hint">حتى ${DATA.meta.date_max}</span></div>
+    <div class="indstats">
+      <div><b>${INDICATORS.length}</b><span>مؤشرًا</span></div>
+      <div><b>${derivedCount}</b><span>محسوب من البيانات</span></div>
+      <div><b>${manualCount}</b><span>يُدخل يدويًا</span></div>
+      <div><b>${withTarget}</b><span>له هدف بالمؤشر</span></div>
+    </div>
+    <p class="foot">المحسوبة تُقرأ من تبويب «Data of Activites» مباشرة (العمود الأصلي للفئة). المؤشرات التي تصف «ناجين» تُحسب للناجين فقط؛ المرافقون يُحتسبون داخل أهداف النتائج ويظهرون منفصلين. القيم اليدوية والأهداف تُحفظ على هذا الجهاز حتى يتم ربطها بالشيت.</p>
+    ${outcomeTargetsHTML()}
+    <div class="indfilters">
+      ${['all','1','2','3','4','5'].map(k=>`<button class="fchip ${state.indOutcome===k?'on':''}" data-io="${k}">${k==='all'?'كل النتائج':'نتيجة '+k}</button>`).join('')}
+      ${['all','derived','manual'].map(k=>`<button class="fchip ${state.indBasis===k?'on':''}" data-ib="${k}">${k==='all'?'الكل':(k==='derived'?'محسوب':'يدوي')}</button>`).join('')}
+    </div>
+  </div>`;
+
+  sum.querySelectorAll('[data-io]').forEach(b=>b.onclick=()=>{ state.indOutcome=b.dataset.io; renderIndicators(); });
+  sum.querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{ state.indBasis=b.dataset.ib; renderIndicators(); });
+
+  let html='', lastOutcome='', lastOutput='';
+  const shown=INDICATORS.filter(ind=>{
+    if(state.indOutcome!=='all' && !ind.outcome.includes('Outcome '+state.indOutcome+':')) return false;
+    const isDer=(ind.basis||'').startsWith('Derived');
+    if(state.indBasis==='derived' && !isDer) return false;
+    if(state.indBasis==='manual' && isDer) return false;
+    return true;
+  });
+  for(const ind of shown){
+    if(ind.outcome!==lastOutcome){
+      html+=`<div class="indsec"><h3>${OUTCOME_AR[ind.outcome]||ind.outcome}</h3></div>`;
+      lastOutcome=ind.outcome; lastOutput='';
+    }
+    if(ind.output!==lastOutput){
+      html+=`<div class="indout"><b>${ind.output_ar||ind.output}</b><span>${ind.output}</span></div>`;
+      lastOutput=ind.output;
+    }
+    const r=indicatorValue(ind, allRows);
+    const targetRaw=STORE.get(tgtKey(ind.code), ind.target);
+    const target=typeof targetRaw==='number'?targetRaw:null;
+    const val=r.value;
+    const pctv = (target && val!==null) ? Math.min(100,Math.round(1000*val/target)/10) : null;
+    const basisTag=(ind.basis||'').includes('proxy')?'<span class="tag proxy">تقريبي</span>':(r.derived?'<span class="tag calc">محسوب</span>':'<span class="tag man">يدوي</span>');
+    const valueHTML = r.derived
+      ? `<span class="indval">${fmt(val)}</span><span class="indunit">${MODE_AR[r.mode]||''}</span>`
+      : `<input class="indinput" type="number" inputmode="numeric" data-man="${ind.code}" value="${val===null?'':val}" placeholder="—"><span class="indunit">قيمة يدوية</span>`;
+    const barHTML = target!==null
+      ? `<div class="indbar"><div class="indbarfill" style="width:${pctv}%"></div></div><div class="indbarmeta"><span>${fmt(val??0)} / ${fmt(target)}</span><span>${pctv}%</span></div>`
+      : `<div class="indbarmeta muted">الهدف غير محدد · <input class="tgtinput" type="number" inputmode="numeric" data-tgt="${ind.code}" value="" placeholder="أدخل الهدف"></div>`;
+    html+=`<div class="indcard" data-code="${ind.code}">
+      <div class="indtop"><span class="code">${ind.code}</span>${basisTag}${valueHTML}</div>
+      <div class="indtext en">${ind.indicator}</div>
+      ${ind.indicator_ar?`<div class="indtext ar">${ind.indicator_ar}</div>`:''}
+      ${r.derived?actsLine(ind.code, allRows):''}
+      ${barHTML}
+      ${r.derived?`<button class="indtrace" data-trace="${ind.code}">من أين جاء الرقم؟</button>`:''}
+    </div>`;
+  }
+  host.innerHTML=html;
+
+  host.querySelectorAll('[data-man]').forEach(inp=>inp.onchange=()=>{
+    const v=inp.value===''?null:Number(inp.value);
+    if(v===null) localStorage.removeItem(manKey(inp.dataset.man)); else STORE.set(manKey(inp.dataset.man), v);
+    renderIndicators();
+  });
+  host.querySelectorAll('[data-tgt]').forEach(inp=>inp.onchange=()=>{
+    const v=inp.value===''?null:Number(inp.value);
+    if(v===null||isNaN(v)) localStorage.removeItem(tgtKey(inp.dataset.tgt)); else STORE.set(tgtKey(inp.dataset.tgt), v);
+    renderIndicators();
+  });
+  host.querySelectorAll('[data-trace]').forEach(b=>b.onclick=()=>openTrace(b.dataset.trace));
+
+  /* deep link: #indicators&focus=OP2.1.2 jumps to one indicator */
+  const m=(location.hash||'').match(/focus=([A-Za-z0-9.]+)/);
+  if(m){
+    const el=host.querySelector(`[data-code="${m[1]}"]`);
+    if(el){ el.classList.add('focus'); el.scrollIntoView({block:'center'}); }
+  }
+}
+function openTrace(code){
+  const ind=INDICATORS.find(i=>i.code===code); if(!ind) return;
+  const r=computeDerived(code, DATA.rows);
+  const keys=uniqCount(r.used);
+  const rowsHtml = r.used.slice(0,60).map(x=>{
+    const d=parseISO(x[F.DATE]);
+    return `<tr><td>${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}</td><td>${x[F.KEY]||'—'}</td><td>${x[F.ACT]}</td><td>${typeLabel(typeOf(x))}</td></tr>`;
+  }).join('');
+  $('#traceTitle').textContent = code+' · من أين جاء الرقم';
+  let extracted='';
+  if(r.mode==='groups'){
+    const codes=[...groupCodes(r.used)].sort();
+    extracted=`<div class="exlist"><div class="ft">المجموعات المستخرجة (${codes.length})</div><div class="exchips">${codes.map(c=>`<span class="fchip">${c}</span>`).join('')}</div></div>`;
+  } else if(r.mode==='activities'){
+    const acts=[...new Set(r.used.map(x=>x[F.ACT]).filter(Boolean))].sort();
+    extracted=`<div class="exlist"><div class="ft">الأنشطة المستخرجة (${acts.length})</div><div class="exchips">${acts.map(a=>`<span class="fchip">${a}</span>`).join('')}</div></div>`;
+  }
+  $('#traceBody').innerHTML=`
+    <div class="tracehead"><b>${fmt(r.value)}</b> ${MODE_AR[r.mode]||''}</div>
+    <p class="foot">${ind.how}</p>
+    ${extracted}
+    <p class="foot">الصفوف المطابقة: ${fmt(r.used.length)} · المفاتيح الفريدة: ${fmt(keys)}${r.used.length>60?' · تُعرض أول 60 صفًا':''}</p>
+    <table class="rpttable"><thead><tr><th>التاريخ</th><th>المفتاح</th><th>النشاط</th><th>النوع</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  $('#traceSheet').classList.remove('hidden');
+  $('#scrim').classList.remove('hidden');
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  DATA=window.__PAYLOAD__;
+  INDICATORS=window.__INDICATORS__||[];
+  const max=parseISO(DATA.meta.date_max);
+  state.anchor=new Date(max.getFullYear(),max.getMonth(),1);
+  state.custom={from:new Date(2025,0,1), to:max};
+
+  $$('#periodSeg button').forEach(b=>b.onclick=()=>{
+    state.period=b.dataset.p;
+    if(state.period==='custom' && !state.custom.from) state.custom={from:new Date(2025,0,1),to:max};
+    renderAll();
+  });
+  $('#prevP').onclick=()=>{ state.anchor=shiftAnchor(state.period,state.anchor,-1); renderAll(); };
+  $('#nextP').onclick=()=>{ state.anchor=shiftAnchor(state.period,state.anchor,1); renderAll(); };
+  $('#fromD').onchange=e=>{ state.custom.from=parseISO(e.target.value); renderAll(); };
+  $('#toD').onchange=e=>{ state.custom.to=parseISO(e.target.value); renderAll(); };
+
+  $('#openFilters').onclick=()=>{ renderFilterSheet(); $('#filterSheet').classList.remove('hidden'); $('#scrim').classList.remove('hidden'); };
+  $('#closeFilters').onclick=closeSheet; $('#scrim').onclick=()=>{closeSheet(); $('#traceSheet').classList.add('hidden');};
+  $('#closeTrace').onclick=()=>{ $('#traceSheet').classList.add('hidden'); $('#scrim').classList.add('hidden'); };
+  $('#resetFilters').onclick=()=>{ Object.values(state.filters).forEach(s=>s.clear()); renderFilterSheet(); renderAll(); };
+  $('#clearFilters').onclick=()=>{ Object.values(state.filters).forEach(s=>s.clear()); renderFilterSheet(); renderAll(); };
+
+  $$('.tabbar button').forEach(b=>b.onclick=()=>{
+    state.view=b.dataset.v;
+    $$('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
+    ['dash','reports','indicators'].forEach(v=>$('#view-'+v).classList.toggle('hidden', v!==state.view));
+    renderAll();
+  });
+  $$('#reportSeg button').forEach(b=>b.onclick=()=>{
+    state.report=b.dataset.r;
+    $$('#reportSeg button').forEach(x=>x.classList.toggle('on',x===b));
+    renderReport();
+  });
+  $('#copyReport').onclick=async()=>{
+    const txt=reportText(state.reportLang);
+    const back=state.reportLang==='en'?'Copy text':'نسخ النص';
+    try{ await navigator.clipboard.writeText(txt); $('#copyReport').textContent='✓';
+      setTimeout(()=>$('#copyReport').textContent=back,1600); }catch(e){ alert(txt); }
+  };
+  $('#printReport').onclick=()=>{
+    const m=reportModel();
+    const label=reportLabel(state.reportLang==='en',state.report,m.from,m.to);
+    const prevTitle=document.title;
+    document.title=`Drosos-${state.reportLang==='en'?'report':'تقرير'}-${label.replace(/\s+/g,'-')}`;
+    window.print();
+    setTimeout(()=>{ document.title=prevTitle; },1200);
+  };
+  $$('#reportLang button').forEach(b=>b.onclick=()=>{
+    state.reportLang=b.dataset.l;
+    $$('#reportLang button').forEach(x=>x.classList.toggle('on',x.dataset.l===state.reportLang));
+    renderReport();
+  });
+
+  /* deep link: #reports / #indicators, optional &period=quarter&report=month */
+  const h=(location.hash||'').replace('#','');
+  const params=new URLSearchParams(h.replace(/^[a-z]+/,''));
+  const view=h.split('&')[0];
+  if(['reports','indicators'].includes(view)){
+    state.view=view;
+    $$('.tabbar button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
+    ['dash','reports','indicators'].forEach(v=>$('#view-'+v).classList.toggle('hidden', v!==view));
+  }
+  if(params.get('cat')) params.get('cat').split('|').forEach(v=>state.filters.cat.add(v));
+  if(params.get('type')) params.get('type').split('|').forEach(v=>state.filters.type.add(v));
+  if(params.get('anchor')){ const a=params.get('anchor'); const [y,m]=a.split('-').map(Number); if(y&&m) state.anchor=new Date(y,m-1,1); }
+  if(params.get('period')){ state.period=params.get('period'); $$('#periodSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===state.period)); }
+  if(params.get('report')){ state.report=params.get('report'); $$('#reportSeg button').forEach(b=>b.classList.toggle('on',b.dataset.r===state.report)); }
+  if(params.get('lang')){ state.reportLang=params.get('lang')==='en'?'en':'ar'; $$('#reportLang button').forEach(b=>b.classList.toggle('on',b.dataset.l===state.reportLang)); }
+
+  renderAll();
+  renderReport();
+  if(params.get('trace')){ setTimeout(()=>openTrace(params.get('trace')), 300); }
+  if(params.get('filters')==='1'){ renderFilterSheet(); $('#filterSheet').classList.remove('hidden'); $('#scrim').classList.remove('hidden'); }
+}
+function closeSheet(){ $('#filterSheet').classList.add('hidden'); $('#scrim').classList.add('hidden'); }
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+window.__startApp=boot;   /* started by gate.js after unlock */
+
+})();
+</script>
+</body>
+</html>

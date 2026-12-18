@@ -1,0 +1,26 @@
+{
+ "id": "/drosos-app/",
+ "name": "لوحة مشروع الناجين من الحروق",
+ "short_name": "المشروع",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#F5F4F1",
+ "theme_color": "#203032",
+ "dir": "rtl",
+ "lang": "ar",
+ "icons": [
+  {
+   "src": "6-icon384.png",
+   "sizes": "384x384",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "7-icon512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "scope": "./"
+}

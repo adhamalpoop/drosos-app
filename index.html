@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#203032">
+<title>مشروع الناجين من الحروق · لوحة المتابعة</title>
+<link rel="apple-touch-icon" href="6-icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المشروع">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app.css?v=20261217b">
+<script>
+/* set language + direction before the first paint, so the saved language never flashes */
+(function () {
+  try {
+    var KEY = 'drosos.lang';
+    function norm(v) {
+      if (!v) return null;
+      v = String(v).toLowerCase();
+      return v.indexOf('en') === 0 ? 'en' : (v.indexOf('ar') === 0 ? 'ar' : null);
+    }
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (!q) { var hm = (location.hash || '').match(/(?:^|&)lang=([A-Za-z-]+)/); if (hm) q = hm[1]; }
+    var lang = norm(q) || norm(localStorage.getItem(KEY)) || 'ar';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="locked">
+<div id="gate">
+  <div class="gatecard">
+    <img src="4-ahlmasr-mark.svg" alt="" class="gatelogo">
+    <h1 data-i18n="gate.title">متابعة مشروع الناجين من الحروق</h1>
+    <p class="gatesub" data-i18n="gate.sub">مؤسسة أهل مصر · بدعم Drosos</p>
+    <div class="seg seg-sm langseg gatelang" id="gateLangSeg">
+      <button data-lang-btn="ar" class="on">عربي</button>
+      <button data-lang-btn="en">English</button>
+    </div>
+    <input id="gateKey" type="password" inputmode="text" autocomplete="current-password" placeholder="مفتاح الدخول" aria-label="مفتاح الدخول" data-i18n-ph="gate.key" data-i18n-aria="gate.key">
+    <button id="gateGo" data-i18n="gate.go">دخول</button>
+    <p id="gateErr"></p>
+    <p class="gatefoot" data-i18n="gate.foot">الدخول بالمفتاح فقط، والبيانات تُقرأ مباشرة من الشيت.</p>
+  </div>
+</div>
+<div class="app">
+
+  <div class="headwrap">
+  <header class="topbar">
+    <div class="brand">
+      <img src="4-ahlmasr-mark.svg" alt="أهل مصر" class="brand-mark">
+      <div class="brand-text">
+        <strong data-i18n="brand.title">مشروع إعادة تأهيل الناجين من الحروق</strong>
+        <span data-i18n="brand.sub">مؤسسة أهل مصر · بدعم Drosos</span>
+      </div>
+      <img src="5-drosos-logo.svg" alt="Drosos" class="brand-drosos">
+    </div>
+    <div class="langrow">
+      <div class="seg seg-sm langseg" id="langSeg">
+        <button data-lang-btn="ar" class="on">عربي</button>
+        <button data-lang-btn="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="livebar" class="livebar"><span data-i18n="live.loading">جارٍ قراءة البيانات…</span></div>
+
+  <section class="periodbar">
+    <div class="seg" id="periodSeg">
+      <button data-p="day" data-i18n="period.day">يومي</button>
+      <button data-p="week" data-i18n="period.week">أسبوعي</button>
+      <button data-p="month" class="on" data-i18n="period.month">شهري</button>
+      <button data-p="quarter" data-i18n="period.quarter">ربع</button>
+      <button data-p="half" data-i18n="period.half">نصف</button>
+      <button data-p="year" data-i18n="period.year">سنة</button>
+      <button data-p="custom" data-i18n="period.custom">مخصص</button>
+    </div>
+    <div class="periodnav">
+      <button id="prevP" aria-label="الفترة السابقة" data-i18n-aria="nav.prev">‹</button>
+      <div class="plabel"><span id="periodLabel">—</span><small id="periodSub">—</small></div>
+      <button id="nextP" aria-label="الفترة التالية" data-i18n-aria="nav.next">›</button>
+    </div>
+    <div id="customRange" class="custom hidden">
+      <label><span data-i18n="custom.from">من</span> <input type="date" id="fromD"></label>
+      <label><span data-i18n="custom.to">إلى</span> <input type="date" id="toD"></label>
+    </div>
+    <!-- compact cascading dropdowns: category → its activity types → their activity names -->
+    <div class="droprow" id="dropRow">
+      <select id="catSel" class="dsel"></select>
+      <select id="typeSel" class="dsel"></select>
+      <select id="actSel" class="dsel"></select>
+    </div>
+  </section>
+  </div>
+
+  <main>
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dash" class="view">
+      <div id="watchdog" class="hidden"></div>
+      <div class="filterbar">
+        <button id="openFilters" class="fbtn"><span data-i18n="filters.open">الفلاتر</span> <span class="badge" id="filterCount">0</span></button>
+        <button id="resetFilters" class="fbtn ghost" data-i18n="filters.clear">مسح</button>
+      </div>
+      <div class="activechips" id="activeChips"></div>
+
+      <div id="emptyNotice" class="hidden"></div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <div class="cardhead"><h3 data-i18n="dash.trend">الحركة عبر الوقت</h3><span class="hint" id="trendHint"></span></div>
+        <div id="trendChart" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3 data-i18n="dash.cat">التوزيع حسب فئة المشروع</h3><span class="hint" data-i18n="dash.recordsHint">سجلات الحضور</span></div>
+        <div class="donutwrap"><div id="catDonut" class="donut"></div><div id="catLegend" class="legend"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3 data-i18n="dash.targets">المستهدف مقابل المُنفَّذ</h3><span class="hint" data-i18n="dash.targetsHint">أهداف غير مؤكدة</span></div>
+        <div id="targetBars" class="chart"></div>
+        <p class="foot" data-i18n="dash.targetsFoot">الأهداف المعتمدة: 900 / 900 / 500 / 200. الرقم على كل شريط = ناجون + مرافقون (مثال 380+18) حتى نهاية الفترة المختارة؛ المرافقون محتسبون داخل الهدف ومميّزون في العرض.</p>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3 data-i18n="dash.demo">الجنس والفئة العمرية</h3><span class="hint" id="demoHint"></span></div>
+        <div id="genderBar" class="chart"></div>
+        <div id="ageBars" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3 data-i18n="dash.types">أنواع الأنشطة الأكثر تنفيذًا</h3><span class="hint" data-i18n="dash.recordsHint">سجلات الحضور</span></div>
+        <div id="typeBars" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h3 data-i18n="dash.gov">المحافظات</h3><span class="hint" data-i18n="dash.recordsHint">سجلات الحضور</span></div>
+        <div id="govBars" class="chart"></div>
+      </div>
+
+      <div class="card health">
+        <div class="cardhead"><h3 data-i18n="dash.health">حالة الإدخال</h3><span class="hint" id="healthHint"></span></div>
+        <div id="healthList" class="healthlist"></div>
+      </div>
+    </section>
+
+    <!-- ============ REPORTS ============ -->
+    <section id="view-reports" class="view hidden">
+      <div class="card noprint">
+        <div class="cardhead"><h3 data-i18n="report.card">تقرير جاهز</h3><span class="hint" data-i18n="report.cardHint">من نفس البيانات والفلاتر</span></div>
+        <div class="seg seg-sm" id="reportSeg">
+          <button data-r="day" data-i18n="period.day">يومي</button>
+          <button data-r="week" data-i18n="period.week">أسبوعي</button>
+          <button data-r="month" class="on" data-i18n="period.month">شهري</button>
+          <button data-r="quarter" data-i18n="period.quarter">ربع</button>
+          <button data-r="half" data-i18n="period.half">نصف</button>
+          <button data-r="year" data-i18n="period.year">سنة</button>
+        </div>
+        <div class="reportactions">
+          <button id="copyReport" class="fbtn" data-i18n="report.copy">نسخ النص</button>
+          <button id="printReport" class="fbtn ghost" data-i18n="report.print">طباعة / PDF</button>
+        </div>
+      </div>
+      <div id="reportBody" class="report"></div>
+    </section>
+
+    <!-- ============ INDICATORS ============ -->
+    <section id="view-indicators" class="view hidden">
+      <div id="indSummary"></div>
+      <div id="indList"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-v="dash" class="on"><span class="ico">◧</span><span data-i18n="tab.dash">اللوحة</span></button>
+    <button data-v="reports"><span class="ico">▤</span><span data-i18n="tab.reports">التقارير</span></button>
+    <button data-v="indicators"><span class="ico">◈</span><span data-i18n="tab.indicators">المؤشرات</span></button>
+  </nav>
+</div>
+
+<!-- filter sheet -->
+<div class="sheet hidden" id="filterSheet">
+  <div class="sheethead"><h3 data-i18n="sheet.filters">الفلاتر</h3><button id="closeFilters" data-i18n="sheet.done">تم</button></div>
+  <div class="sheetbody" id="filterBody"></div>
+  <div class="sheetfoot"><button id="clearFilters" class="fbtn ghost" data-i18n="sheet.clearAll">مسح الكل</button></div>
+</div>
+<div class="sheet hidden" id="traceSheet">
+  <div class="sheethead"><h3 id="traceTitle" data-i18n="sheet.traceTitle">من أين جاء الرقم</h3><button id="closeTrace" data-i18n="sheet.close">إغلاق</button></div>
+  <div class="sheetbody" id="traceBody"></div>
+</div>
+<div class="scrim hidden" id="scrim"></div>
+
+<script src="i18n.js?v=20261218a"></script>
+<script src="indicators.js?v=20261216a"></script>
+<script>
+/* Unlock gate: the key is checked by the live data service, which reads the
+   "Data of Activites" tab directly. The app starts only with a valid key. */
+(function () {
+  const $ = s => document.querySelector(s);
+  const SK = 'drosos.key';
+  const CK = 'drosos.cache';
+  const T = (k, ar) => (window.I18N ? I18N.t(k) : ar);
+  const enc = new TextEncoder();
+
+  /* the deployed data service */
+  const API = 'https://script.google.com/macros/s/AKfycbzXyseHbA-0xxSIj32MpAc-oKmIfqkB0ab8ISJ1g1Z5KlDniE-Oog3TOX25oHCqCvUf5w/exec';
+
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const keyHash = async pass => hex(await crypto.subtle.digest('SHA-256', enc.encode(pass)));
+
+  function readCache() { try { return JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) { return null; } }
+  function writeCache(hash, r) {
+    try {
+      localStorage.setItem(CK, JSON.stringify({
+        h: hash, v: r.v, generated: r.generated, date_max: r.date_max,
+        rows_used: r.rows_used, payload: r.payload, savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  /* JSONP fallback: works even if the service response blocks a cross-origin fetch */
+  function jsonp(url, timeout) {
+    return new Promise((resolve, reject) => {
+      const name = '__drosos_cb_' + Date.now() + Math.floor(Math.random() * 1e4);
+      const s = document.createElement('script');
+      let done = false;
+      const t = setTimeout(() => { finish(); reject(new Error('timeout')); }, timeout || 25000);
+      function finish() { if (done) return; done = true; clearTimeout(t); try { delete window[name]; } catch (e) { window[name] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+      window[name] = data => { finish(); resolve(data); };
+      s.onerror = () => { finish(); reject(new Error('network')); };
+      s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + name;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ask(hash, v) {
+    const url = API + '?k=' + encodeURIComponent(hash) +
+      (v ? '&v=' + encodeURIComponent(v) : '') + '&t=' + Date.now();
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('http ' + r.status);
+      return await r.json();
+    } catch (e) {
+      return await jsonp(url, 25000);
+    }
+  }
+
+
+  function start() {
+    try { sessionStorage.setItem(SK, arguments[0]); } catch (e) {}
+    document.body.classList.remove('locked');
+    const g = $('#gate'); if (g) g.remove();
+    window.__startApp();
+  }
+
+  const MESSAGES = {
+    bad_key: ['المفتاح غير صحيح.', 'Wrong key.'],
+    not_configured: ['الخدمة لسه محتاجة تفعيل: افتح شيت البيانات ← قائمة Drosos app ← تعيين مفتاح الدخول.',
+                    'The data service is not set up yet: open the data sheet, menu "Drosos app", "Set access key".'],
+    locked: ['محاولات كثيرة بمفتاح خاطئ. جرّب بعد 10 دقايق.', 'Too many wrong attempts. Try again in 10 minutes.'],
+    offline: ['مش قادر أوصل لخدمة البيانات دلوقتي. اتأكد من الإنترنت وجرّب تاني.', "Can't reach the data service right now. Check your connection and try again."],
+    server: ['الخدمة ردّت بخطأ. جرّب تاني بعد شوية.', 'The service returned an error. Try again shortly.']
+  };
+
+  async function unlock(pass) {
+    const h = await keyHash(pass);
+    let res = null, offline = false;
+    try {
+      res = await ask(h, null);
+    } catch (e) {
+      const c = readCache();
+      if (c && c.h === h && c.payload) {
+        res = { ok: true, v: c.v, generated: c.generated, date_max: c.date_max, rows_used: c.rows_used, payload: c.payload };
+        offline = true;
+      } else {
+        throw new Error('offline');
+      }
+    }
+    if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+    if (res.payload) writeCache(h, res);
+    const cached = res.payload ? null : readCache();
+    window.__PAYLOAD__ = res.payload || (cached && cached.h === h ? cached.payload : null);
+    if (!window.__PAYLOAD__) throw new Error('server');
+    window.__LIVE__ = {
+      v: res.v, generated: res.generated, date_max: res.date_max,
+      rows_used: res.rows_used, offline: offline, hash: h
+    };
+    start(pass);
+  }
+
+  /* called by the app to re-read the sheet: unchanged when the version matches */
+  window.__REFRESH__ = async function () {
+    const live = window.__LIVE__;
+    if (!live) return { ok: false, error: 'offline' };
+    try {
+      const res = await ask(live.hash, live.v);
+      if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'server' };
+      live.offline = false;
+      if (res.unchanged) return { ok: true, changed: false };
+      window.__PAYLOAD__ = res.payload;
+      writeCache(live.hash, res);
+      live.v = res.v; live.generated = res.generated;
+      live.date_max = res.date_max; live.rows_used = res.rows_used;
+      return { ok: true, changed: true };
+    } catch (e) {
+      live.offline = true;
+      return { ok: false, error: 'offline' };
+    }
+  };
+
+  function fail(code) {
+    const el = $('#gateErr');
+    const m = MESSAGES[code] || MESSAGES.server;
+    if (el) el.textContent = (window.I18N && I18N.lang() === 'en') ? m[1] : m[0];
+    const b = $('#gateGo');
+    if (b) { b.disabled = false; b.textContent = T('gate.go', 'دخول'); }
+  }
+
+  async function attempt(pass) {
+    const b = $('#gateGo');
+    if (b) { b.disabled = true; b.textContent = T('gate.opening', '…'); }
+    try { await unlock(pass); }
+    catch (e) { fail(e.message); }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const go = $('#gateGo'), inp = $('#gateKey');
+    if (go) go.onclick = () => attempt(inp.value.trim());
+    if (inp) {
+      inp.onkeydown = e => { if (e.key === 'Enter') attempt(inp.value.trim()); };
+      inp.focus();
+    }
+    document.addEventListener('drosos:lang', () => {
+      const b = $('#gateGo');
+      if (b && !b.disabled) b.textContent = T('gate.go', 'دخول');
+    });
+    let saved = null;
+    try { saved = sessionStorage.getItem(SK); } catch (e) {}
+    if (saved) attempt(saved);
+  });
+})();
+</script>
+<script src="app2.js?v=20261218a"></script>
+</body>
+</html>
